@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Diamond.Pages.InicioPage"
+             Title="Diamond"
+             BackgroundColor="#F5F5F5">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="25" Spacing="20">
+
+            <Label Text="DIAMOND"
+                   FontSize="36"
+                   FontAttributes="Bold"
+                   TextColor="#5D4037"
+                   HorizontalOptions="Center" />
+
+            <Label Text="Sistema de Administración de Cafetería"
+                   FontSize="16"
+                   TextColor="#757575"
+                   HorizontalOptions="Center" />
+
+            <BoxView HeightRequest="2"
+                     Color="#D7CCC8" />
+
+            <Label Text="Menú Principal"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   TextColor="#3E2723" />
+
+            <Button Text="Productos"
+                    Clicked="BtnProductos_Clicked"
+                    BackgroundColor="#795548"
+                    TextColor="White" />
+
+            <Button Text="Inventario"
+                    Clicked="BtnInventario_Clicked"
+                    BackgroundColor="#795548"
+                    TextColor="White" />
+
+            <Button Text="Pedidos"
+                    Clicked="BtnPedidos_Clicked"
+                    BackgroundColor="#795548"
+                    TextColor="White" />
+
+            <Button Text="Ventas"
+                    Clicked="BtnVentas_Clicked"
+                    BackgroundColor="#795548"
+                    TextColor="White" />
+
+            <Button Text="Usuarios"
+                    Clicked="BtnUsuarios_Clicked"
+                    BackgroundColor="#795548"
+                    TextColor="White" />
+
+            <Button Text="Reportes"
+                    Clicked="BtnReportes_Clicked"
+                    BackgroundColor="#795548"
+                    TextColor="White" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
