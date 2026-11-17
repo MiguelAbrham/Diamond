@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Diamond.API/Diamond.API.csproj" Id="44e2279c-a72e-4d54-a8de-718e36f8b434" />
   <Project Path="Diamond/Diamond.csproj" />
 </Solution>
