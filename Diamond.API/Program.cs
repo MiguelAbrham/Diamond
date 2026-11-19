@@ -1,14 +1,29 @@
+
+using Diamond.API.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
+// Registrar los controladores
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
+// Habilitar OpenAPI
 builder.Services.AddOpenApi();
+
+// Obtener la configuración de MySQL
+var connectionString =
+    builder.Configuration.GetConnectionString("DiamondDB");
+
+// Registrar el contexto de base de datos
+builder.Services.AddDbContext<DiamondDbContext>(options =>
+    options.UseMySql(
+        connectionString,
+        new MySqlServerVersion(new Version(8, 0, 36))
+    )
+);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
