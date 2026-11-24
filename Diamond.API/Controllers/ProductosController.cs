@@ -91,4 +91,22 @@ public class ProductosController : ControllerBase
 
         return Ok(productoExistente);
     }
+    // Desactivar un producto
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DesactivarProducto(int id)
+    {
+        var producto = await _context.Productos
+            .FirstOrDefaultAsync(p => p.IdProducto == id && p.Activo);
+
+        if (producto == null)
+        {
+            return NotFound("El producto no existe o está desactivado.");
+        }
+
+        producto.Activo = false;
+
+        await _context.SaveChangesAsync();
+
+        return Ok("Producto desactivado correctamente.");
+    }
 }
