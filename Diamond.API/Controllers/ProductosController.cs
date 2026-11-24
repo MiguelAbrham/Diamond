@@ -44,4 +44,51 @@ public class ProductosController : ControllerBase
 
         return StatusCode(201, producto);
     }
+    // Consultar un producto por su ID
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Producto>> ObtenerProductoPorId(int id)
+    {
+        var producto = await _context.Productos
+            .FirstOrDefaultAsync(p => p.IdProducto == id && p.Activo);
+
+        if (producto == null)
+        {
+            return NotFound("El producto no existe o está desactivado.");
+        }
+
+        return Ok(producto);
+    }
+    // Modificar un producto
+    [HttpPut("{id}")]
+    public async Task<ActionResult<Producto>> ModificarProducto(
+        int id, Producto producto)
+    {
+        var productoExistente = await _context.Productos
+            .FirstOrDefaultAsync(p => p.IdProducto == id && p.Activo);
+
+        if (productoExistente == null)
+        {
+            return NotFound("El producto no existe o está desactivado.");
+        }
+
+        if (string.IsNullOrWhiteSpace(producto.Nombre))
+        {
+            return BadRequest("El nombre del producto es obligatorio.");
+        }
+
+        if (producto.Precio <= 0)
+        {
+            return BadRequest("El precio debe ser mayor a cero.");
+        }
+
+        productoExistente.Nombre = producto.Nombre;
+        productoExistente.Descripcion = producto.Descripcion;
+        productoExistente.Categoria = producto.Categoria;
+        productoExistente.Precio = producto.Precio;
+        productoExistente.ImagenUrl = producto.ImagenUrl;
+
+        await _context.SaveChangesAsync();
+
+        return Ok(productoExistente);
+    }
 }
