@@ -10,8 +10,7 @@ public partial class InicioPage : ContentPage
 
     private async void BtnProductos_Clicked(object sender, EventArgs e)
     {
-        await DisplayAlertAsync("Productos",
-            "Aquí administraremos los productos.", "Aceptar");
+        await Shell.Current.GoToAsync(nameof(ProductosPage));
     }
 
     private async void BtnInventario_Clicked(object sender, EventArgs e)

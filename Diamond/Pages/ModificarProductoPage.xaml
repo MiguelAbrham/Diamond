@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Diamond.Pages.ModificarProductoPage"
+    Title="Modificar producto"
+    BackgroundColor="#F7F1E8">
+
+    <ScrollView>
+
+        <VerticalStackLayout
+            Padding="25"
+            Spacing="15"
+            MaximumWidthRequest="650"
+            HorizontalOptions="Fill">
+
+            <!-- Encabezado -->
+
+            <Label
+                Text="Modificar producto"
+                FontSize="32"
+                FontAttributes="Bold"
+                TextColor="#493025"/>
+
+            <Label
+                Text="Actualiza la información del producto"
+                FontSize="14"
+                TextColor="#826A59"/>
+
+            <!-- Nombre -->
+
+            <Label
+                Text="Nombre del producto"
+                FontAttributes="Bold"
+                TextColor="#493025"/>
+
+            <Entry
+                x:Name="NombreEntry"
+                Placeholder="Nombre del producto"
+                BackgroundColor="White"
+                TextColor="#493025"
+                PlaceholderColor="#826A59"/>
+
+            <!-- Descripción -->
+
+            <Label
+                Text="Descripción"
+                FontAttributes="Bold"
+                TextColor="#493025"/>
+
+            <Editor
+                x:Name="DescripcionEditor"
+                Placeholder="Descripción del producto"
+                HeightRequest="100"
+                BackgroundColor="White"
+                TextColor="#493025"
+                PlaceholderColor="#826A59"/>
+
+            <!-- Categoría -->
+
+            <Label
+                Text="Categoría"
+                FontAttributes="Bold"
+                TextColor="#493025"/>
+
+            <Picker
+                x:Name="CategoriaPicker"
+                Title="Seleccionar categoría"
+                BackgroundColor="White"
+                TextColor="#493025"
+                TitleColor="#826A59">
+
+                <Picker.Items>
+                    <x:String>Bebidas calientes</x:String>
+                    <x:String>Bebidas frías</x:String>
+                    <x:String>Postres</x:String>
+                    <x:String>Alimentos</x:String>
+                    <x:String>Otros</x:String>
+                </Picker.Items>
+
+            </Picker>
+
+            <!-- Precio -->
+
+            <Label
+                Text="Precio"
+                FontAttributes="Bold"
+                TextColor="#493025"/>
+
+            <Entry
+                x:Name="PrecioEntry"
+                Placeholder="0.00"
+                Keyboard="Numeric"
+                BackgroundColor="White"
+                TextColor="#493025"
+                PlaceholderColor="#826A59"/>
+
+            <!-- Imagen -->
+
+            <Label
+                Text="Imagen del producto (opcional)"
+                FontAttributes="Bold"
+                TextColor="#493025"/>
+
+            <Entry
+                x:Name="ImagenUrlEntry"
+                Placeholder="URL de la imagen"
+                Keyboard="Url"
+                BackgroundColor="White"
+                TextColor="#493025"
+                PlaceholderColor="#826A59"/>
+
+            <!-- Botones -->
+
+            <Grid
+                ColumnDefinitions="*,*"
+                ColumnSpacing="10"
+                Margin="0,15,0,0">
+
+                <Button
+                    x:Name="GuardarButton"
+                    Grid.Column="0"
+                    Text="Guardar cambios"
+                    BackgroundColor="#754E36"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="12"
+                    HeightRequest="50"/>
+
+                <Button
+                    x:Name="CancelarButton"
+                    Grid.Column="1"
+                    Text="Cancelar"
+                    BackgroundColor="#E4D9CC"
+                    TextColor="#493025"
+                    CornerRadius="12"
+                    HeightRequest="50"/>
+
+            </Grid>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

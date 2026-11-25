@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
 using Font = Microsoft.Maui.Font;
+using Diamond.Pages;
 
 namespace Diamond
 {
@@ -9,6 +10,10 @@ namespace Diamond
         public AppShell()
         {
             InitializeComponent();
+            Routing.RegisterRoute(nameof(ProductosPage), typeof(ProductosPage));
+            Routing.RegisterRoute(
+                     nameof(RegistrarProductoPage),
+                     typeof(RegistrarProductoPage));
         }
         public static async Task DisplaySnackbarAsync(string message)
         {
