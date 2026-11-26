@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Diamond.Pages.RegistrarInsumoPage"
+    Title="Registrar insumo"
+    BackgroundColor="#F4EFE6">
+
+    <ScrollView>
+
+        <VerticalStackLayout Padding="25"
+                             Spacing="15">
+
+            <!-- Encabezado -->
+            <Label Text="Registrar insumo"
+                   FontSize="30"
+                   FontAttributes="Bold"
+                   TextColor="#483026"/>
+
+            <Label Text="Ingresa la información del nuevo insumo"
+                   FontSize="15"
+                   TextColor="#886B56"/>
+
+            <!-- Formulario -->
+            <Border BackgroundColor="White"
+                    Stroke="#DDD0C4"
+                    StrokeShape="RoundRectangle 15"
+                    Padding="20">
+
+                <VerticalStackLayout Spacing="15">
+
+                    <!-- Nombre -->
+                    <Label Text="Nombre del insumo"
+                           FontAttributes="Bold"
+                           TextColor="#483026"/>
+
+                    <Entry x:Name="TxtNombre"
+                           Placeholder="Ej. Café en grano"
+                           MaxLength="100"
+                           BackgroundColor="#F4EFE6"
+                           TextColor="#483026"
+                           PlaceholderColor="#886B56"/>
+
+                    <!-- Descripción -->
+                    <Label Text="Descripción"
+                           FontAttributes="Bold"
+                           TextColor="#483026"/>
+
+                    <Editor x:Name="TxtDescripcion"
+                            Placeholder="Descripción del insumo"
+                            MaxLength="500"
+                            HeightRequest="90"
+                            BackgroundColor="#F4EFE6"
+                            TextColor="#483026"
+                            PlaceholderColor="#886B56"/>
+
+                    <!-- Unidad de medida -->
+                    <Label Text="Unidad de medida"
+                           FontAttributes="Bold"
+                           TextColor="#483026"/>
+
+                    <Picker x:Name="PickerUnidadMedida"
+                            Title="Seleccionar unidad"
+                            BackgroundColor="#F4EFE6"
+                            TextColor="#483026"
+                            TitleColor="#886B56">
+
+                        <Picker.Items>
+                            <x:String>g</x:String>
+                            <x:String>kg</x:String>
+                            <x:String>ml</x:String>
+                            <x:String>L</x:String>
+                            <x:String>pza</x:String>
+                        </Picker.Items>
+
+                    </Picker>
+
+                    <!-- Existencia inicial -->
+                    <Label Text="Existencia inicial"
+                           FontAttributes="Bold"
+                           TextColor="#483026"/>
+
+                    <Entry x:Name="TxtExistencia"
+                           Placeholder="0.000"
+                           Keyboard="Numeric"
+                           BackgroundColor="#F4EFE6"
+                           TextColor="#483026"
+                           PlaceholderColor="#886B56"/>
+
+                    <!-- Stock mínimo -->
+                    <Label Text="Stock mínimo"
+                           FontAttributes="Bold"
+                           TextColor="#483026"/>
+
+                    <Entry x:Name="TxtStockMinimo"
+                           Placeholder="0.000"
+                           Keyboard="Numeric"
+                           BackgroundColor="#F4EFE6"
+                           TextColor="#483026"
+                           PlaceholderColor="#886B56"/>
+
+                    <!-- Botón guardar -->
+                    <Button x:Name="BtnGuardar"
+                            Text="Guardar insumo"
+                            BackgroundColor="#765039"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="16"
+                            HeightRequest="50"
+                            CornerRadius="10"
+                            Clicked="BtnGuardar_Clicked"/>
+
+                    <!-- Botón cancelar -->
+                    <Button x:Name="BtnCancelar"
+                            Text="Cancelar"
+                            BackgroundColor="White"
+                            TextColor="#765039"
+                            BorderColor="#765039"
+                            BorderWidth="1"
+                            FontSize="16"
+                            HeightRequest="50"
+                            CornerRadius="10"
+                            Clicked="BtnCancelar_Clicked"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

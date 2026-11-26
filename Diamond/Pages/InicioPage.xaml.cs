@@ -15,8 +15,7 @@ public partial class InicioPage : ContentPage
 
     private async void BtnInventario_Clicked(object sender, EventArgs e)
     {
-        await DisplayAlertAsync("Inventario",
-            "Aquí controlaremos el inventario.", "Aceptar");
+        await Shell.Current.GoToAsync(nameof(InventarioPage));
     }
 
     private async void BtnPedidos_Clicked(object sender, EventArgs e)

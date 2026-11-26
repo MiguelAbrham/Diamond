@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Diamond.Pages.ModificarInsumoPage"
+    Title="Modificar insumo"
+    BackgroundColor="#F4EFE6">
+
+    <ScrollView>
+
+        <VerticalStackLayout Padding="20"
+                             Spacing="20">
+
+            <!-- Encabezado -->
+            <Label Text="Modificar insumo"
+                   FontSize="30"
+                   FontAttributes="Bold"
+                   TextColor="#483026"/>
+
+            <Label Text="Actualiza la información del insumo"
+                   FontSize="15"
+                   TextColor="#886B56"/>
+
+            <!-- Formulario -->
+            <Border BackgroundColor="White"
+                    Stroke="#E5D8C8"
+                    StrokeThickness="1"
+                    Padding="20"
+                    StrokeShape="RoundRectangle 12">
+
+                <VerticalStackLayout Spacing="15">
+
+                    <!-- Nombre -->
+                    <Label Text="Nombre del insumo"
+                           FontAttributes="Bold"
+                           TextColor="#483026"/>
+
+                    <Entry x:Name="TxtNombre"
+                           Placeholder="Nombre del insumo"
+                           BackgroundColor="#F4EFE6"
+                           TextColor="#483026"
+                           PlaceholderColor="#886B56"/>
+
+                    <!-- Descripción -->
+                    <Label Text="Descripción"
+                           FontAttributes="Bold"
+                           TextColor="#483026"/>
+
+                    <Editor x:Name="TxtDescripcion"
+                            Placeholder="Descripción del insumo"
+                            HeightRequest="100"
+                            BackgroundColor="#F4EFE6"
+                            TextColor="#483026"
+                            PlaceholderColor="#886B56"/>
+
+                    <!-- Unidad de medida -->
+                    <Label Text="Unidad de medida"
+                           FontAttributes="Bold"
+                           TextColor="#483026"/>
+
+                    <Entry x:Name="TxtUnidadMedida"
+                           IsReadOnly="True"
+                           BackgroundColor="#E8E2D9"
+                           TextColor="#886B56"/>
+
+                    <!-- Existencia actual -->
+                    <Label Text="Existencia actual"
+                           FontAttributes="Bold"
+                           TextColor="#483026"/>
+
+                    <Entry x:Name="TxtExistencia"
+                           IsReadOnly="True"
+                           BackgroundColor="#E8E2D9"
+                           TextColor="#886B56"/>
+
+                    <Label Text="La existencia se actualiza mediante entradas y consumo de insumos."
+                           FontSize="12"
+                           TextColor="#886B56"/>
+
+                    <!-- Stock mínimo -->
+                    <Label Text="Stock mínimo"
+                           FontAttributes="Bold"
+                           TextColor="#483026"/>
+
+                    <Entry x:Name="TxtStockMinimo"
+                           Placeholder="Cantidad mínima"
+                           Keyboard="Numeric"
+                           BackgroundColor="#F4EFE6"
+                           TextColor="#483026"
+                           PlaceholderColor="#886B56"/>
+
+                    <!-- Botón guardar -->
+                    <Button x:Name="BtnGuardar"
+        Text="Guardar cambios"
+        BackgroundColor="#765039"
+        TextColor="White"
+        FontAttributes="Bold"
+        FontSize="16"
+        HeightRequest="50"
+        CornerRadius="10"
+        Clicked="BtnGuardar_Clicked"/>
+
+                    <!-- Botón cancelar -->
+                    <Button x:Name="BtnCancelar"
+        Text="Cancelar"
+        BackgroundColor="White"
+        TextColor="#765039"
+        BorderColor="#765039"
+        BorderWidth="1"
+        FontSize="16"
+        HeightRequest="50"
+        CornerRadius="10"
+        Clicked="BtnCancelar_Clicked"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

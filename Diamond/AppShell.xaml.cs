@@ -14,6 +14,10 @@ namespace Diamond
             Routing.RegisterRoute(
                      nameof(RegistrarProductoPage),
                      typeof(RegistrarProductoPage));
+            Routing.RegisterRoute(nameof(InventarioPage), typeof(InventarioPage));
+            Routing.RegisterRoute(
+                    nameof(RegistrarInsumoPage),
+                    typeof(RegistrarInsumoPage));
         }
         public static async Task DisplaySnackbarAsync(string message)
         {

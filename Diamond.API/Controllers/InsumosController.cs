@@ -161,4 +161,30 @@ public class InsumosController : ControllerBase
 
         return NoContent();
     }
+    // Registrar entrada de insumos
+    [HttpPatch("{id}/entrada")]
+    public async Task<IActionResult> RegistrarEntrada(
+        int id, [FromBody] decimal cantidad)
+    {
+        if (cantidad <= 0)
+        {
+            return BadRequest(
+                "La cantidad debe ser mayor que cero.");
+        }
+
+        int filasAfectadas = await _context.Insumos
+            .Where(i => i.IdInsumo == id && i.Activo)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    i => i.Existencia,
+                    i => i.Existencia + cantidad));
+
+        if (filasAfectadas == 0)
+        {
+            return NotFound(
+                "El insumo no existe o está desactivado.");
+        }
+
+        return NoContent();
+    }
 }
