@@ -127,23 +127,37 @@
 
                             <!-- Botones de acciones -->
                             <Grid ColumnDefinitions="*,*"
-                                  ColumnSpacing="10">
+      RowDefinitions="Auto,Auto"
+      ColumnSpacing="10"
+      RowSpacing="10">
 
-                                <Button Grid.Column="0"
-                                        Text="Modificar"
-                                        BackgroundColor="#79513A"
-                                        TextColor="White"
-                                        CornerRadius="8"
-                                        Clicked="ModificarProducto_Clicked"
-                                        CommandParameter="{Binding .}"/>
+                                <Button Grid.Row="0"
+            Grid.Column="0"
+            Text="Modificar"
+            BackgroundColor="#79513A"
+            TextColor="White"
+            CornerRadius="8"
+            Clicked="ModificarProducto_Clicked"
+            CommandParameter="{Binding .}"/>
 
-                                <Button Grid.Column="1"
-                                        Text="Desactivar"
-                                        BackgroundColor="#B34A40"
-                                        TextColor="White"
-                                        CornerRadius="8"
-                                        Clicked="DesactivarProducto_Clicked"
-                                        CommandParameter="{Binding .}"/>
+                                <Button Grid.Row="0"
+            Grid.Column="1"
+            Text="Desactivar"
+            BackgroundColor="#B34A40"
+            TextColor="White"
+            CornerRadius="8"
+            Clicked="DesactivarProducto_Clicked"
+            CommandParameter="{Binding .}"/>
+
+                                <Button Grid.Row="1"
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            Text="Ver receta"
+            BackgroundColor="#493025"
+            TextColor="White"
+            CornerRadius="8"
+            Clicked="VerReceta_Clicked"
+            CommandParameter="{Binding .}"/>
 
                             </Grid>
 

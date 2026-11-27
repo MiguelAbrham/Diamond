@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Diamond.Pages.ModificarInsumoRecetaPage"
+    Title="Modificar insumo"
+    BackgroundColor="#F7F1E8">
+
+    <ScrollView>
+
+        <VerticalStackLayout Padding="20"
+                             Spacing="20">
+
+            <!-- Encabezado -->
+            <Label Text="Modificar insumo de la receta"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="#493025"
+                   HorizontalTextAlignment="Center"/>
+
+            <Label Text="Actualiza la cantidad necesaria del insumo."
+                   FontSize="14"
+                   TextColor="#826A59"
+                   HorizontalTextAlignment="Center"/>
+
+            <!-- Información del producto -->
+            <Border BackgroundColor="White"
+                    Stroke="#E0D3C5"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+
+                <VerticalStackLayout Spacing="8">
+
+                    <Label Text="Producto seleccionado"
+                           TextColor="#826A59"
+                           FontSize="14"/>
+
+                    <Label x:Name="LblProducto"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="#493025"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- Información del insumo -->
+            <Border BackgroundColor="White"
+                    Stroke="#E0D3C5"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+
+                <VerticalStackLayout Spacing="10">
+
+                    <Label Text="Insumo seleccionado"
+                           TextColor="#826A59"
+                           FontSize="14"/>
+
+                    <Label x:Name="LblInsumo"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="#493025"/>
+
+                    <Label Text="Unidad de medida"
+                           TextColor="#826A59"/>
+
+                    <Label x:Name="LblUnidadMedida"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="#493025"/>
+
+                    <BoxView HeightRequest="1"
+                             Color="#E0D3C5"/>
+
+                    <Label Text="Cantidad actual"
+                           TextColor="#826A59"/>
+
+                    <Label x:Name="LblCantidadActual"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="#493025"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- Nueva cantidad -->
+            <Label Text="Nueva cantidad necesaria"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   TextColor="#493025"/>
+
+            <Entry x:Name="TxtCantidad"
+                   Placeholder="Ingresa la nueva cantidad"
+                   Keyboard="Numeric"
+                   BackgroundColor="White"
+                   TextColor="#493025"
+                   PlaceholderColor="#826A59"
+                   HeightRequest="50"/>
+
+            <!-- Botón guardar -->
+            <Button x:Name="BtnGuardar"
+                    Text="Guardar cambios"
+                    BackgroundColor="#79513A"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="10"
+                    HeightRequest="50"/>
+
+            <!-- Botón cancelar -->
+            <Button x:Name="BtnCancelar"
+                    Text="Cancelar"
+                    BackgroundColor="Transparent"
+                    BorderColor="#79513A"
+                    BorderWidth="1"
+                    TextColor="#79513A"
+                    CornerRadius="10"
+                    HeightRequest="50"/>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

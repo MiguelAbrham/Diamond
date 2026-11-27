@@ -59,6 +59,17 @@ public partial class ProductosPage : ContentPage
                 new ModificarProductoPage(producto));
         }
     }
+    // Abrir la receta del producto seleccionado
+    private async void VerReceta_Clicked(
+        object? sender, EventArgs e)
+    {
+        if (sender is Button boton &&
+            boton.CommandParameter is Producto producto)
+        {
+            await Shell.Current.Navigation.PushAsync(
+                new RecetasPage(producto));
+        }
+    }
     // Desactivar un producto
     private async void DesactivarProducto_Clicked(
         object? sender, EventArgs e)

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Diamond.Pages.RecetasPage"
+    Title="Recetas"
+    BackgroundColor="#F5F0EB">
+
+    <Grid Padding="20"
+          RowDefinitions="Auto,Auto,Auto,Auto,*"
+          RowSpacing="15">
+
+        <!-- Título de la pantalla -->
+        <Label Grid.Row="0"
+               Text="Receta del producto"
+               FontSize="28"
+               FontAttributes="Bold"
+               TextColor="#4E342E"
+               HorizontalOptions="Center" />
+
+        <!-- Información del producto -->
+        <Border Grid.Row="1"
+                BackgroundColor="White"
+                Stroke="#D7CCC8"
+                StrokeShape="RoundRectangle 10"
+                Padding="15">
+
+            <VerticalStackLayout Spacing="5">
+
+                <Label Text="Producto seleccionado"
+                       FontSize="14"
+                       TextColor="#795548" />
+
+                <Label x:Name="LblNombreProducto"
+                       Text="Nombre del producto"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       TextColor="#4E342E" />
+
+            </VerticalStackLayout>
+
+        </Border>
+
+        <!-- Botón para agregar insumos -->
+        <Button Grid.Row="2"
+                x:Name="BtnAgregarInsumo"
+                Text="+ Agregar insumo"
+                BackgroundColor="#795548"
+                TextColor="White"
+                FontSize="16"
+                CornerRadius="10"
+                HeightRequest="50" 
+                Clicked="AgregarInsumo_Clicked"/>
+
+        <!-- Título de la lista -->
+        <Label Grid.Row="3"
+               Text="Insumos de la receta"
+               FontSize="20"
+               FontAttributes="Bold"
+               TextColor="#4E342E" />
+
+        <!-- Lista de insumos -->
+        <CollectionView Grid.Row="4"
+                        x:Name="ListaReceta"
+                        SelectionMode="None">
+
+            <CollectionView.EmptyView>
+
+                <Label Text="Este producto no tiene insumos registrados."
+                       TextColor="#795548"
+                       FontSize="16"
+                       HorizontalOptions="Center"
+                       Margin="10,30" />
+
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+
+                <DataTemplate>
+
+                    <Border BackgroundColor="White"
+                            Stroke="#D7CCC8"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="15"
+                            Margin="0,0,0,10">
+
+                        <VerticalStackLayout Spacing="10">
+
+                            <Label Text="{Binding Insumo.Nombre}"
+                                   FontSize="20"
+                                   FontAttributes="Bold"
+                                   TextColor="#4E342E" />
+
+                            <HorizontalStackLayout Spacing="5">
+
+                                <Label Text="Cantidad necesaria:"
+                                       TextColor="#795548" />
+
+                                <Label Text="{Binding CantidadNecesaria, StringFormat='{0:F2}'}"
+                                       TextColor="#4E342E" />
+
+                                <Label Text="{Binding Insumo.UnidadMedida}"
+                                       TextColor="#4E342E" />
+
+                            </HorizontalStackLayout>
+
+                            <Grid ColumnDefinitions="*,*"
+                                  ColumnSpacing="10">
+
+                                <Button Grid.Column="0"
+        Text="Modificar"
+        BackgroundColor="#795548"
+        TextColor="White"
+        Clicked="ModificarInsumo_Clicked"
+        CommandParameter="{Binding .}" />
+
+                                <Button Grid.Column="1"
+                                        Text="Eliminar"
+                                        BackgroundColor="#B71C1C"
+                                        TextColor="White"
+                                        CommandParameter="{Binding .}" 
+                                        Clicked="EliminarInsumo_Clicked"/>
+
+                            </Grid>
+
+                        </VerticalStackLayout>
+
+                    </Border>
+
+                </DataTemplate>
+
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+    </Grid>
+
+</ContentPage>
