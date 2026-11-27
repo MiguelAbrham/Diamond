@@ -1,4 +1,3 @@
-
 namespace Diamond.Pages;
 
 public partial class InicioPage : ContentPage
