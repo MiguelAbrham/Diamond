@@ -154,4 +154,37 @@ public class PedidosController : ControllerBase
             $"/api/pedidos/{pedido.IdPedido}",
             pedido);
     }
+    // Consultar los detalles de un pedido
+    [HttpGet("{id}/detalles")]
+    public async Task<IActionResult> ObtenerDetallesPedido(int id)
+    {
+        // Verificar que el pedido exista
+        var existePedido = await _context.Pedidos
+            .AnyAsync(p => p.IdPedido == id);
+
+        if (!existePedido)
+        {
+            return NotFound("El pedido no existe.");
+        }
+
+        // Obtener los productos del pedido
+        var detalles = await (
+            from detalle in _context.PedidoDetalles
+            join producto in _context.Productos
+                on detalle.IdProducto equals producto.IdProducto
+            where detalle.IdPedido == id
+            select new
+            {
+                detalle.IdPedidoDetalle,
+                detalle.IdPedido,
+                detalle.IdProducto,
+                NombreProducto = producto.Nombre,
+                detalle.Cantidad,
+                detalle.PrecioUnitario,
+                detalle.Subtotal
+            }
+        ).ToListAsync();
+
+        return Ok(detalles);
+    }
 }
