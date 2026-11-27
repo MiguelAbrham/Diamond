@@ -216,4 +216,115 @@ public class PedidosController : ControllerBase
 
         return Ok(pedido);
     }
+    // Marcar un pedido como realizado y descontar inventario
+    [HttpPut("{id}/realizar")]
+    public async Task<IActionResult> RealizarPedido(int id)
+    {
+        // Iniciar una transacción con aislamiento serializable
+        await using var transaccion =
+            await _context.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable);
+
+        // Buscar el pedido
+        var pedido = await _context.Pedidos
+            .FirstOrDefaultAsync(p => p.IdPedido == id);
+
+        if (pedido == null)
+        {
+            return NotFound("El pedido no existe.");
+        }
+
+        // Evitar descuentos duplicados
+        if (pedido.InventarioDescontado)
+        {
+            return BadRequest(
+                "El inventario de este pedido ya fue descontado.");
+        }
+
+        // Verificar el estado del pedido
+        if (pedido.Estado != "En cocina")
+        {
+            return BadRequest(
+                "Solo se pueden finalizar los pedidos en cocina.");
+        }
+
+        // Obtener los productos del pedido
+        var detalles = await _context.PedidoDetalles
+            .Where(d => d.IdPedido == id)
+            .ToListAsync();
+
+        if (detalles.Count == 0)
+        {
+            return BadRequest("El pedido no contiene productos.");
+        }
+
+        // Acumular las cantidades necesarias de cada insumo
+        var insumosNecesarios = new Dictionary<int, decimal>();
+
+        foreach (var detalle in detalles)
+        {
+            // Consultar la receta del producto
+            var recetas = await _context.RecetaDetalles
+                .Where(r => r.IdProducto == detalle.IdProducto)
+                .ToListAsync();
+
+            if (recetas.Count == 0)
+            {
+                return BadRequest(
+                    $"El producto {detalle.IdProducto} no tiene receta.");
+            }
+
+            foreach (var receta in recetas)
+            {
+                decimal cantidadNecesaria =
+                    receta.CantidadNecesaria * detalle.Cantidad;
+
+                if (insumosNecesarios.ContainsKey(receta.IdInsumo))
+                {
+                    insumosNecesarios[receta.IdInsumo] +=
+                        cantidadNecesaria;
+                }
+                else
+                {
+                    insumosNecesarios.Add(
+                        receta.IdInsumo, cantidadNecesaria);
+                }
+            }
+        }
+
+        // Validar y descontar los insumos
+        foreach (var requerido in insumosNecesarios.OrderBy(x => x.Key))
+        {
+            var insumo = await _context.Insumos
+                .FirstOrDefaultAsync(i => i.IdInsumo == requerido.Key);
+
+            if (insumo == null || !insumo.Activo)
+            {
+                return BadRequest(
+                    $"El insumo {requerido.Key} no está disponible.");
+            }
+
+            if (insumo.Existencia < requerido.Value)
+            {
+                return BadRequest(
+                    $"Existencia insuficiente de {insumo.Nombre}.");
+            }
+
+            // Descontar la cantidad utilizada
+            insumo.Existencia -= requerido.Value;
+        }
+
+        // Actualizar el estado del pedido
+        pedido.Estado = "Realizado";
+        pedido.FechaRealizado = DateTime.UtcNow;
+        pedido.InventarioDescontado = true;
+
+        // Guardar todos los cambios
+        await _context.SaveChangesAsync();
+
+        // Confirmar la transacción
+        await transaccion.CommitAsync();
+
+        return Ok(pedido);
+    }
 }
