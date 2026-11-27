@@ -19,6 +19,8 @@ public class Producto
     [Required]
     [MaxLength(50)]
     public string Categoria { get; set; } = "";
+    [MaxLength(3000)]
+    public string? ModoPreparacion { get; set; }
 
     [Column(TypeName = "decimal(10,2)")]
     public decimal Precio { get; set; }

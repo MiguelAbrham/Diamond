@@ -37,6 +37,7 @@ public class ProductosController : ControllerBase
 
         producto.IdProducto = 0;
         producto.Activo = true;
+        producto.ModoPreparacion = producto.ModoPreparacion?.Trim();
 
         _context.Productos.Add(producto);
 
@@ -86,6 +87,7 @@ public class ProductosController : ControllerBase
         productoExistente.Categoria = producto.Categoria;
         productoExistente.Precio = producto.Precio;
         productoExistente.ImagenUrl = producto.ImagenUrl;
+        productoExistente.ModoPreparacion = producto.ModoPreparacion?.Trim();
 
         await _context.SaveChangesAsync();
 

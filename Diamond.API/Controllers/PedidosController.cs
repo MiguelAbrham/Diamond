@@ -356,4 +356,74 @@ public class PedidosController : ControllerBase
                 "Intente realizar el pedido nuevamente.");
         }
     }
+    // Consultar las recetas de los productos de un pedido
+    [HttpGet("{id}/recetas")]
+    public async Task<IActionResult> ObtenerRecetasPedido(int id)
+    {
+        // Verificar que el pedido exista
+        var pedido = await _context.Pedidos
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.IdPedido == id);
+
+        if (pedido == null)
+        {
+            return NotFound("El pedido no existe.");
+        }
+
+        // Obtener los productos del pedido
+        var productos = await (
+            from detalle in _context.PedidoDetalles
+            join producto in _context.Productos
+                on detalle.IdProducto equals producto.IdProducto
+            where detalle.IdPedido == id
+            select new
+            {
+                detalle.IdProducto,
+                NombreProducto = producto.Nombre,
+                detalle.Cantidad,
+                producto.ImagenUrl,
+                producto.ModoPreparacion
+            }
+        ).ToListAsync();
+
+        var resultado = new List<object>();
+
+        // Consultar la receta de cada producto
+        foreach (var producto in productos)
+        {
+            var ingredientes = await (
+                from receta in _context.RecetaDetalles
+                join insumo in _context.Insumos
+                    on receta.IdInsumo equals insumo.IdInsumo
+                where receta.IdProducto == producto.IdProducto
+                select new
+                {
+                    receta.IdInsumo,
+                    NombreInsumo = insumo.Nombre,
+                    insumo.UnidadMedida,
+                    CantidadPorUnidad = receta.CantidadNecesaria,
+                    CantidadTotal =
+                        receta.CantidadNecesaria * producto.Cantidad
+                }
+            ).ToListAsync();
+
+            resultado.Add(new
+            {
+                producto.IdProducto,
+                producto.NombreProducto,
+                producto.Cantidad,
+                producto.ImagenUrl,
+                producto.ModoPreparacion,
+                Ingredientes = ingredientes
+            });
+        }
+
+        return Ok(new
+        {
+            pedido.IdPedido,
+            pedido.Estado,
+            pedido.Observaciones,
+            Productos = resultado
+        });
+    }
 }

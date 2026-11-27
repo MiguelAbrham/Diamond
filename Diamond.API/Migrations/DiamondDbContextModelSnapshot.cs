@@ -150,6 +150,10 @@ namespace Diamond.API.Migrations
                     b.Property<string>("ImagenUrl")
                         .HasColumnType("longtext");
 
+                    b.Property<string>("ModoPreparacion")
+                        .HasMaxLength(3000)
+                        .HasColumnType("varchar(3000)");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(100)
