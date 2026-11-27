@@ -187,4 +187,33 @@ public class PedidosController : ControllerBase
 
         return Ok(detalles);
     }
+    // Enviar un pedido a cocina
+    [HttpPut("{id}/cocina")]
+    public async Task<IActionResult> EnviarPedidoACocina(int id)
+    {
+        // Buscar el pedido
+        var pedido = await _context.Pedidos
+            .FirstOrDefaultAsync(p => p.IdPedido == id);
+
+        // Verificar que el pedido exista
+        if (pedido == null)
+        {
+            return NotFound("El pedido no existe.");
+        }
+
+        // Verificar que el pedido esté pendiente
+        if (pedido.Estado != "Pendiente")
+        {
+            return BadRequest(
+                "Solo se pueden enviar a cocina los pedidos pendientes.");
+        }
+
+        // Cambiar el estado del pedido
+        pedido.Estado = "En cocina";
+
+        // Guardar los cambios en la base de datos
+        await _context.SaveChangesAsync();
+
+        return Ok(pedido);
+    }
 }
