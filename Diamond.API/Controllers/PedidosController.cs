@@ -3,6 +3,8 @@ using Diamond.API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Diamond.API.DTOs;
+using MySqlConnector;
+using System.Data;
 
 namespace Diamond.API.Controllers;
 
@@ -220,111 +222,138 @@ public class PedidosController : ControllerBase
     [HttpPut("{id}/realizar")]
     public async Task<IActionResult> RealizarPedido(int id)
     {
-        // Iniciar una transacción con aislamiento serializable
-        await using var transaccion =
-            await _context.Database.BeginTransactionAsync(
-                System.Data.IsolationLevel.Serializable);
-
-        // Buscar el pedido
-        var pedido = await _context.Pedidos
-            .FirstOrDefaultAsync(p => p.IdPedido == id);
-
-        if (pedido == null)
+        try
         {
-            return NotFound("El pedido no existe.");
-        }
+            // Iniciar una transacción con aislamiento serializable
+            await using var transaccion =
+                await _context.Database.BeginTransactionAsync(
+                    IsolationLevel.Serializable);
 
-        // Evitar descuentos duplicados
-        if (pedido.InventarioDescontado)
-        {
-            return BadRequest(
-                "El inventario de este pedido ya fue descontado.");
-        }
+            // Buscar el pedido
+            var pedido = await _context.Pedidos
+                .FirstOrDefaultAsync(p => p.IdPedido == id);
 
-        // Verificar el estado del pedido
-        if (pedido.Estado != "En cocina")
-        {
-            return BadRequest(
-                "Solo se pueden finalizar los pedidos en cocina.");
-        }
+            if (pedido == null)
+            {
+                return NotFound("El pedido no existe.");
+            }
 
-        // Obtener los productos del pedido
-        var detalles = await _context.PedidoDetalles
-            .Where(d => d.IdPedido == id)
-            .ToListAsync();
+            // Evitar descuentos duplicados
+            if (pedido.InventarioDescontado)
+            {
+                return BadRequest(
+                    "El inventario de este pedido ya fue descontado.");
+            }
 
-        if (detalles.Count == 0)
-        {
-            return BadRequest("El pedido no contiene productos.");
-        }
+            // Verificar el estado del pedido
+            if (pedido.Estado != "En cocina")
+            {
+                return BadRequest(
+                    "Solo se pueden finalizar los pedidos en cocina.");
+            }
 
-        // Acumular las cantidades necesarias de cada insumo
-        var insumosNecesarios = new Dictionary<int, decimal>();
-
-        foreach (var detalle in detalles)
-        {
-            // Consultar la receta del producto
-            var recetas = await _context.RecetaDetalles
-                .Where(r => r.IdProducto == detalle.IdProducto)
+            // Obtener los productos del pedido
+            var detalles = await _context.PedidoDetalles
+                .Where(d => d.IdPedido == id)
                 .ToListAsync();
 
-            if (recetas.Count == 0)
+            if (detalles.Count == 0)
             {
                 return BadRequest(
-                    $"El producto {detalle.IdProducto} no tiene receta.");
+                    "El pedido no contiene productos.");
             }
 
-            foreach (var receta in recetas)
+            // Acumular las cantidades necesarias de cada insumo
+            var insumosNecesarios = new Dictionary<int, decimal>();
+
+            foreach (var detalle in detalles)
             {
-                decimal cantidadNecesaria =
-                    receta.CantidadNecesaria * detalle.Cantidad;
+                // Consultar la receta del producto
+                var recetas = await _context.RecetaDetalles
+                    .Where(r => r.IdProducto == detalle.IdProducto)
+                    .ToListAsync();
 
-                if (insumosNecesarios.ContainsKey(receta.IdInsumo))
+                if (recetas.Count == 0)
                 {
-                    insumosNecesarios[receta.IdInsumo] +=
-                        cantidadNecesaria;
+                    return BadRequest(
+                        $"El producto {detalle.IdProducto} no tiene receta.");
                 }
-                else
+
+                foreach (var receta in recetas)
                 {
-                    insumosNecesarios.Add(
-                        receta.IdInsumo, cantidadNecesaria);
+                    decimal cantidadNecesaria =
+                        receta.CantidadNecesaria * detalle.Cantidad;
+
+                    if (insumosNecesarios.ContainsKey(receta.IdInsumo))
+                    {
+                        insumosNecesarios[receta.IdInsumo] +=
+                            cantidadNecesaria;
+                    }
+                    else
+                    {
+                        insumosNecesarios.Add(
+                            receta.IdInsumo, cantidadNecesaria);
+                    }
                 }
             }
-        }
 
-        // Validar y descontar los insumos
-        foreach (var requerido in insumosNecesarios.OrderBy(x => x.Key))
+            // Validar y descontar los insumos
+            foreach (var requerido in insumosNecesarios.OrderBy(x => x.Key))
+            {
+                var insumo = await _context.Insumos
+                    .FirstOrDefaultAsync(i => i.IdInsumo == requerido.Key);
+
+                if (insumo == null || !insumo.Activo)
+                {
+                    return BadRequest(
+                        $"El insumo {requerido.Key} no está disponible.");
+                }
+
+                if (insumo.Existencia < requerido.Value)
+                {
+                    return BadRequest(
+                        $"Existencia insuficiente de {insumo.Nombre}.");
+                }
+
+                // Descontar la cantidad utilizada
+                insumo.Existencia -= requerido.Value;
+            }
+
+            // Actualizar el estado del pedido
+            pedido.Estado = "Realizado";
+            pedido.FechaRealizado = DateTime.UtcNow;
+            pedido.InventarioDescontado = true;
+
+            // Guardar todos los cambios
+            await _context.SaveChangesAsync();
+
+            // Confirmar la transacción
+            await transaccion.CommitAsync();
+
+            return Ok(pedido);
+        }
+        catch (MySqlException ex)
+            when (ex.Number == 1213 || ex.Number == 1205)
         {
-            var insumo = await _context.Insumos
-                .FirstOrDefaultAsync(i => i.IdInsumo == requerido.Key);
-
-            if (insumo == null || !insumo.Activo)
-            {
-                return BadRequest(
-                    $"El insumo {requerido.Key} no está disponible.");
-            }
-
-            if (insumo.Existencia < requerido.Value)
-            {
-                return BadRequest(
-                    $"Existencia insuficiente de {insumo.Nombre}.");
-            }
-
-            // Descontar la cantidad utilizada
-            insumo.Existencia -= requerido.Value;
+            return Conflict(
+                "Otro proceso está actualizando los datos. " +
+                "Intente realizar el pedido nuevamente.");
         }
-
-        // Actualizar el estado del pedido
-        pedido.Estado = "Realizado";
-        pedido.FechaRealizado = DateTime.UtcNow;
-        pedido.InventarioDescontado = true;
-
-        // Guardar todos los cambios
-        await _context.SaveChangesAsync();
-
-        // Confirmar la transacción
-        await transaccion.CommitAsync();
-
-        return Ok(pedido);
+        catch (DbUpdateException ex)
+            when (ex.InnerException is MySqlException mysqlEx &&
+                  (mysqlEx.Number == 1213 || mysqlEx.Number == 1205))
+        {
+            return Conflict(
+                "Otro proceso está actualizando los datos. " +
+                "Intente realizar el pedido nuevamente.");
+        }
+        catch (InvalidOperationException ex)
+            when (ex.InnerException is MySqlException mysqlEx &&
+                  (mysqlEx.Number == 1213 || mysqlEx.Number == 1205))
+        {
+            return Conflict(
+                "Otro proceso está actualizando los datos. " +
+                "Intente realizar el pedido nuevamente.");
+        }
     }
 }
