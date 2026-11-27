@@ -1,0 +1,157 @@
+﻿using Diamond.API.Data;
+using Diamond.API.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Diamond.API.DTOs;
+
+namespace Diamond.API.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class PedidosController : ControllerBase
+{
+    private readonly DiamondDbContext _context;
+
+    public PedidosController(DiamondDbContext context)
+    {
+        _context = context;
+    }
+
+    // Consultar todos los pedidos
+    [HttpGet]
+    public async Task<ActionResult<List<Pedido>>> ObtenerPedidos()
+    {
+        var pedidos = await _context.Pedidos
+            .AsNoTracking()
+            .OrderByDescending(p => p.FechaPedido)
+            .ToListAsync();
+
+        return Ok(pedidos);
+    }
+
+    // Consultar un pedido por su ID
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<Pedido>> ObtenerPedido(int id)
+    {
+        var pedido = await _context.Pedidos
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.IdPedido == id);
+
+        if (pedido == null)
+        {
+            return NotFound("El pedido no existe.");
+        }
+
+        return Ok(pedido);
+    }
+
+    // Consultar pedidos por su estado
+    [HttpGet("estado/{estado}")]
+    public async Task<ActionResult<List<Pedido>>> ObtenerPedidosPorEstado(
+        string estado)
+    {
+        var pedidos = await _context.Pedidos
+            .AsNoTracking()
+            .Where(p => p.Estado == estado)
+            .OrderBy(p => p.FechaPedido)
+            .ToListAsync();
+
+        return Ok(pedidos);
+    }
+    // Registrar un nuevo pedido
+    [HttpPost]
+    public async Task<ActionResult<Pedido>> RegistrarPedido(
+        RegistrarPedidoDto solicitud)
+    {
+        // Validar que el pedido tenga productos
+        if (solicitud.Detalles == null ||
+            solicitud.Detalles.Count == 0)
+        {
+            return BadRequest(
+                "El pedido debe contener al menos un producto.");
+        }
+
+        // Validar que no existan productos duplicados
+        if (solicitud.Detalles
+            .GroupBy(d => d.IdProducto)
+            .Any(g => g.Count() > 1))
+        {
+            return BadRequest(
+                "No se permiten productos duplicados en el pedido.");
+        }
+
+        // Crear el pedido
+        var pedido = new Pedido
+        {
+            FechaPedido = DateTime.UtcNow,
+            Estado = "Pendiente",
+            Observaciones = solicitud.Observaciones?.Trim(),
+            Total = 0,
+            InventarioDescontado = false
+        };
+
+        var detalles = new List<PedidoDetalle>();
+
+        // Recorrer los productos solicitados
+        foreach (var detalle in solicitud.Detalles)
+        {
+            // Validar la cantidad
+            if (detalle.Cantidad <= 0)
+            {
+                return BadRequest(
+                    "La cantidad debe ser mayor que cero.");
+            }
+
+            // Buscar el producto en la base de datos
+            var producto = await _context.Productos
+                .FirstOrDefaultAsync(p =>
+                    p.IdProducto == detalle.IdProducto &&
+                    p.Activo);
+
+            if (producto == null)
+            {
+                return BadRequest(
+                    $"El producto {detalle.IdProducto} " +
+                    "no existe o está desactivado.");
+            }
+
+            // Calcular el subtotal
+            decimal subtotal =
+                producto.Precio * detalle.Cantidad;
+
+            // Validar el límite monetario de MySQL
+            if (subtotal > 99999999.99m ||
+                pedido.Total + subtotal > 99999999.99m)
+            {
+                return BadRequest(
+                    "El importe del pedido supera el límite permitido.");
+            }
+
+            // Crear el detalle del pedido
+            var pedidoDetalle = new PedidoDetalle
+            {
+                Pedido = pedido,
+                IdProducto = producto.IdProducto,
+                Cantidad = detalle.Cantidad,
+                PrecioUnitario = producto.Precio,
+                Subtotal = subtotal
+            };
+
+            detalles.Add(pedidoDetalle);
+
+            // Acumular el total del pedido
+            pedido.Total += subtotal;
+        }
+
+        // Agregar el pedido y sus detalles
+        _context.Pedidos.Add(pedido);
+        _context.PedidoDetalles.AddRange(detalles);
+
+        // Guardar los cambios en la base de datos
+        await _context.SaveChangesAsync();
+
+        return Created(
+            $"/api/pedidos/{pedido.IdPedido}",
+            pedido);
+    }
+}
