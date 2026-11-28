@@ -1,3 +1,4 @@
+
 namespace Diamond.Pages;
 
 public partial class InicioPage : ContentPage
@@ -20,6 +21,11 @@ public partial class InicioPage : ContentPage
     private async void BtnPedidos_Clicked(object sender, EventArgs e)
     {
         await Shell.Current.GoToAsync(nameof(PedidosPage));
+    }
+
+    private async void BtnCocina_Clicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(CocinaPage));
     }
 
     private async void BtnVentas_Clicked(object sender, EventArgs e)

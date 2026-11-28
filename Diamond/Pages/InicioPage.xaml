@@ -43,6 +43,11 @@
                     BackgroundColor="#795548"
                     TextColor="White" />
 
+            <Button Text="Cocina"
+                    Clicked="BtnCocina_Clicked"
+                    BackgroundColor="#795548"
+                    TextColor="White" />
+
             <Button Text="Ventas"
                     Clicked="BtnVentas_Clicked"
                     BackgroundColor="#795548"

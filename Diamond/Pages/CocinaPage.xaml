@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Diamond.Pages.CocinaPage"
+             Title="Cocina"
+             BackgroundColor="#F5EFE6">
+
+    <Grid Padding="15"
+          RowDefinitions="Auto,*"
+          RowSpacing="10">
+
+        <!-- Encabezado -->
+        <Border Grid.Row="0"
+                BackgroundColor="#503427"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 15"
+                Padding="15">
+
+            <VerticalStackLayout Spacing="5">
+
+                <Label Text="DIAMOND | Cocina"
+                       FontSize="26"
+                       FontAttributes="Bold"
+                       TextColor="White"/>
+
+                <Label Text="Gestión y preparación de pedidos"
+                       FontSize="15"
+                       TextColor="#E8D8C5"/>
+
+            </VerticalStackLayout>
+
+        </Border>
+
+        <!-- Contenido principal -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,2*"
+              ColumnSpacing="15">
+
+            <!-- Lista de pedidos -->
+            <Border Grid.Column="0"
+                    BackgroundColor="White"
+                    Stroke="#D7C4B1"
+                    StrokeShape="RoundRectangle 15"
+                    Padding="15">
+
+                <Grid RowDefinitions="Auto,Auto,Auto,*"
+                      RowSpacing="10">
+
+                    <Label Grid.Row="0"
+                           Text="Pedidos en cocina"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="#503427"/>
+
+                    <Button Grid.Row="1"
+                            x:Name="BtnActualizar"
+                            Text="Actualizar pedidos"
+                            BackgroundColor="#795548"
+                            TextColor="White"
+                            CornerRadius="10"/>
+
+                    <Label Grid.Row="2"
+                           x:Name="LblCantidadPedidos"
+                           Text="Pedidos disponibles: 0"
+                           FontSize="14"
+                           TextColor="#795548"/>
+
+                    <CollectionView Grid.Row="3"
+                                    x:Name="ListaPedidos"
+                                    SelectionMode="Single">
+
+                        <CollectionView.EmptyView>
+
+                            <Label Text="No hay pedidos en cocina."
+                                   TextColor="#795548"
+                                   HorizontalTextAlignment="Center"
+                                   Margin="10,30"/>
+
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemsLayout>
+
+                            <LinearItemsLayout Orientation="Vertical"
+                                               ItemSpacing="10"/>
+
+                        </CollectionView.ItemsLayout>
+
+                        <CollectionView.ItemTemplate>
+
+                            <DataTemplate>
+
+                                <Border BackgroundColor="#F5EFE6"
+                                        Stroke="#D7C4B1"
+                                        StrokeShape="RoundRectangle 10"
+                                        Padding="12">
+
+                                    <VerticalStackLayout Spacing="5">
+
+                                        <Label Text="{Binding IdPedido, StringFormat='Pedido #{0}'}"
+                                               FontSize="18"
+                                               FontAttributes="Bold"
+                                               TextColor="#503427"/>
+
+                                        <Label Text="{Binding NombreCliente, StringFormat='Cliente: {0}', TargetNullValue='Cliente sin registrar'}"
+                                               FontSize="14"
+                                               TextColor="#795548"/>
+
+                                        <Label Text="{Binding Estado}"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="#B87514"/>
+
+                                    </VerticalStackLayout>
+
+                                </Border>
+
+                            </DataTemplate>
+
+                        </CollectionView.ItemTemplate>
+
+                    </CollectionView>
+
+                </Grid>
+
+            </Border>
+
+            <!-- Información del pedido -->
+            <Border Grid.Column="1"
+                    BackgroundColor="White"
+                    Stroke="#D7C4B1"
+                    StrokeShape="RoundRectangle 15"
+                    Padding="15">
+
+                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto"
+                      RowSpacing="10">
+
+                    <!-- Número del pedido -->
+                    <Label Grid.Row="0"
+                           x:Name="LblPedidoSeleccionado"
+                           Text="Selecciona un pedido"
+                           FontSize="24"
+                           FontAttributes="Bold"
+                           TextColor="#503427"/>
+
+
+                    <!-- Información del cliente -->
+                    <Grid Grid.Row="1"
+                          ColumnDefinitions="*,Auto"
+                          ColumnSpacing="10">
+
+                        <Label Grid.Column="0"
+                               x:Name="LblCliente"
+                               Text="Cliente: --"
+                               FontSize="16"
+                               TextColor="#795548"
+                               VerticalOptions="Center"
+                               LineBreakMode="WordWrap"/>
+
+                        <Button Grid.Column="1"
+                                x:Name="BtnDatosCliente"
+                                Text="Consultar datos del cliente"
+                                BackgroundColor="#795548"
+                                TextColor="White"
+                                FontSize="14"
+                                CornerRadius="10"
+                                HeightRequest="42"
+                                IsEnabled="False"/>
+
+                    </Grid>
+
+                    <!-- Observaciones -->
+                    <Border Grid.Row="2"
+                            BackgroundColor="#FFF3D9"
+                            Stroke="#E8C982"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="12">
+
+                        <VerticalStackLayout Spacing="5">
+
+                            <Label Text="Observaciones del pedido"
+                                   FontAttributes="Bold"
+                                   FontSize="15"
+                                   TextColor="#795548"/>
+
+                            <Label x:Name="LblObservaciones"
+                                   Text="Sin observaciones"
+                                   FontSize="14"
+                                   TextColor="#503427"/>
+
+                        </VerticalStackLayout>
+
+                    </Border>
+
+                    <!-- Productos y recetas -->
+                    <CollectionView Grid.Row="3"
+                                    x:Name="ListaRecetas"
+                                    ItemSizingStrategy="MeasureAllItems"
+                                    ItemsUpdatingScrollMode="KeepItemsInView"
+                                    SelectionMode="None">
+
+                        <CollectionView.EmptyView>
+
+                            <Label Text="Selecciona un pedido para consultar sus productos y recetas."
+                                   HorizontalTextAlignment="Center"
+                                   TextColor="#795548"
+                                   Margin="10,30"/>
+
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemsLayout>
+
+                            <LinearItemsLayout Orientation="Vertical"
+                                               ItemSpacing="12"/>
+
+                        </CollectionView.ItemsLayout>
+
+                        <CollectionView.ItemTemplate>
+
+                            <DataTemplate>
+
+                                <Border BackgroundColor="#FAF7F2"
+                                        Stroke="#D7C4B1"
+                                        StrokeShape="RoundRectangle 12"
+                                        Padding="15">
+
+                                    <VerticalStackLayout Spacing="12">
+
+                                        <!-- Producto -->
+                                        <Grid ColumnDefinitions="60,*"
+                                              ColumnSpacing="12">
+
+                                            <Image Grid.Column="0"
+                                                   Source="{Binding ImagenUrl}"
+                                                   WidthRequest="60"
+                                                   HeightRequest="60"
+                                                   Aspect="AspectFill"/>
+
+                                            <VerticalStackLayout Grid.Column="1"
+                                                                 VerticalOptions="Center"
+                                                                 Spacing="5">
+
+                                                <Label Text="{Binding NombreProducto}"
+                                                       LineBreakMode="WordWrap"
+                                                       FontSize="20"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#503427"/>
+
+                                                <Label Text="{Binding Cantidad, StringFormat='Cantidad: {0}'}"
+                                                       FontSize="16"
+                                                       TextColor="#795548"/>
+
+                                            </VerticalStackLayout>
+
+                                        </Grid>
+
+                                        <BoxView HeightRequest="1"
+                                                 Color="#D7C4B1"/>
+
+                                        <!-- Ingredientes -->
+                                        <Label Text="Ingredientes necesarios"
+                                               FontSize="17"
+                                               FontAttributes="Bold"
+                                               TextColor="#503427"/>
+
+                                        <!-- Encabezados -->
+                                        <Grid ColumnDefinitions="2*,*,*,*"
+                                              ColumnSpacing="5"
+                                              BackgroundColor="#E8D8C5"
+                                              Padding="8">
+
+                                            <Label Grid.Column="0"
+                                                   Text="Insumo"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#503427"/>
+
+                                            <Label Grid.Column="1"
+                                                   Text="Por unidad"
+                                                   FontAttributes="Bold"
+                                                   HorizontalTextAlignment="Center"
+                                                   TextColor="#503427"/>
+
+                                            <Label Grid.Column="2"
+                                                   Text="Total"
+                                                   FontAttributes="Bold"
+                                                   HorizontalTextAlignment="Center"
+                                                   TextColor="#503427"/>
+
+                                            <Label Grid.Column="3"
+                                                   Text="Medida"
+                                                   FontAttributes="Bold"
+                                                   HorizontalTextAlignment="Center"
+                                                   TextColor="#503427"/>
+
+                                        </Grid>
+
+                                        <!-- Lista de ingredientes -->
+                                        <VerticalStackLayout
+                                            BindableLayout.ItemsSource="{Binding Ingredientes}"
+                                            Spacing="5">
+
+                                            <BindableLayout.ItemTemplate>
+
+                                                <DataTemplate>
+
+                                                    <Grid ColumnDefinitions="2*,*,*,*"
+                                                          ColumnSpacing="5"
+                                                          Padding="8"
+                                                          BackgroundColor="White">
+
+                                                        <Label Grid.Column="0"
+                                                               Text="{Binding NombreInsumo}"
+                                                               TextColor="#503427"/>
+
+                                                        <Label Grid.Column="1"
+                                                               Text="{Binding CantidadPorUnidad, StringFormat='{0:0.###}'}"
+                                                               HorizontalTextAlignment="Center"
+                                                               TextColor="#795548"/>
+
+                                                        <Label Grid.Column="2"
+                                                               Text="{Binding CantidadTotal, StringFormat='{0:0.###}'}"
+                                                               FontAttributes="Bold"
+                                                               HorizontalTextAlignment="Center"
+                                                               TextColor="#2E7D32"/>
+
+                                                        <Label Grid.Column="3"
+                                                               Text="{Binding UnidadMedida}"
+                                                               HorizontalTextAlignment="Center"
+                                                               TextColor="#795548"/>
+
+                                                    </Grid>
+
+                                                </DataTemplate>
+
+                                            </BindableLayout.ItemTemplate>
+
+                                        </VerticalStackLayout>
+
+                                        <BoxView HeightRequest="1"
+                                                 Color="#D7C4B1"/>
+
+                                        <!-- Modo de preparación -->
+                                        <Label Text="Modo de preparación"
+                                               FontSize="17"
+                                               FontAttributes="Bold"
+                                               TextColor="#503427"/>
+
+                                        <Label Text="{Binding ModoPreparacion, TargetNullValue='No se ha registrado el modo de preparación.'}"
+                                               FontSize="15"
+                                               LineBreakMode="WordWrap"
+                                               TextColor="#503427"/>
+
+                                    </VerticalStackLayout>
+
+                                </Border>
+
+                            </DataTemplate>
+
+                        </CollectionView.ItemTemplate>
+
+                    </CollectionView>
+
+                    <!-- Finalizar pedido -->
+                    <Button Grid.Row="4"
+                            x:Name="BtnRealizarPedido"
+                            Text="Pedido realizado"
+                            BackgroundColor="#2E7D32"
+                            TextColor="White"
+                            FontSize="18"
+                            FontAttributes="Bold"
+                            HeightRequest="50"
+                            CornerRadius="10"
+                            IsEnabled="False"/>
+
+                </Grid>
+
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

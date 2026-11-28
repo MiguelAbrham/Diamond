@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Maui.Alerts;
+﻿
+using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
 using Font = Microsoft.Maui.Font;
 using Diamond.Pages;
@@ -30,10 +31,16 @@ namespace Diamond
             Routing.RegisterRoute(
                 nameof(PedidosPage),
                 typeof(PedidosPage));
+
+            Routing.RegisterRoute(
+                nameof(CocinaPage),
+                typeof(CocinaPage));
         }
+
         public static async Task DisplaySnackbarAsync(string message)
         {
-            CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+            CancellationTokenSource cancellationTokenSource =
+                new CancellationTokenSource();
 
             var snackbarOptions = new SnackbarOptions
             {
@@ -45,7 +52,9 @@ namespace Diamond
                 ActionButtonFont = Font.SystemFontOfSize(14)
             };
 
-            var snackbar = Snackbar.Make(message, visualOptions: snackbarOptions);
+            var snackbar = Snackbar.Make(
+                message,
+                visualOptions: snackbarOptions);
 
             await snackbar.Show(cancellationTokenSource.Token);
         }
@@ -58,13 +67,18 @@ namespace Diamond
 
             var toast = Toast.Make(message, textSize: 18);
 
-            var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var cts = new CancellationTokenSource(
+                TimeSpan.FromSeconds(5));
+
             await toast.Show(cts.Token);
         }
 
-        private void SfSegmentedControl_SelectionChanged(object? sender, Syncfusion.Maui.Toolkit.SegmentedControl.SelectionChangedEventArgs e)
+        private void SfSegmentedControl_SelectionChanged(
+            object? sender,
+            Syncfusion.Maui.Toolkit.SegmentedControl.SelectionChangedEventArgs e)
         {
-            Application.Current!.UserAppTheme = e.NewIndex == 0 ? AppTheme.Light : AppTheme.Dark;
+            Application.Current!.UserAppTheme =
+                e.NewIndex == 0 ? AppTheme.Light : AppTheme.Dark;
         }
     }
 }
