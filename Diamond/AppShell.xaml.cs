@@ -10,14 +10,26 @@ namespace Diamond
         public AppShell()
         {
             InitializeComponent();
-            Routing.RegisterRoute(nameof(ProductosPage), typeof(ProductosPage));
+
             Routing.RegisterRoute(
-                     nameof(RegistrarProductoPage),
-                     typeof(RegistrarProductoPage));
-            Routing.RegisterRoute(nameof(InventarioPage), typeof(InventarioPage));
+                nameof(ProductosPage),
+                typeof(ProductosPage));
+
             Routing.RegisterRoute(
-                    nameof(RegistrarInsumoPage),
-                    typeof(RegistrarInsumoPage));
+                nameof(RegistrarProductoPage),
+                typeof(RegistrarProductoPage));
+
+            Routing.RegisterRoute(
+                nameof(InventarioPage),
+                typeof(InventarioPage));
+
+            Routing.RegisterRoute(
+                nameof(RegistrarInsumoPage),
+                typeof(RegistrarInsumoPage));
+
+            Routing.RegisterRoute(
+                nameof(PedidosPage),
+                typeof(PedidosPage));
         }
         public static async Task DisplaySnackbarAsync(string message)
         {

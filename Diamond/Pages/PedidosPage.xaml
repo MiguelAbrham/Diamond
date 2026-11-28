@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Diamond.Pages.PedidosPage"
+             Title="Pedidos"
+             BackgroundColor="#F5F1EB">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Encabezado -->
+        <Grid Grid.Row="0"
+              BackgroundColor="#392820"
+              Padding="20,15"
+              ColumnDefinitions="*,Auto">
+
+            <Label Text="DIAMOND"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="White"/>
+
+            <Label Grid.Column="1"
+                   Text="Nuevo pedido"
+                   FontSize="18"
+                   TextColor="#E9CBA7"
+                   VerticalOptions="Center"/>
+
+        </Grid>
+
+        <!-- Contenido principal -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="3*,2*"
+              ColumnSpacing="15"
+              Padding="15">
+
+            <!-- Catalogo de productos -->
+            <Border Grid.Column="0"
+                    BackgroundColor="White"
+                    Stroke="#E5DCD0"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+
+                <Grid RowDefinitions="Auto,Auto,Auto,*"
+                      RowSpacing="12">
+
+                    <Label Text="Catálogo de productos"
+                           FontSize="23"
+                           FontAttributes="Bold"
+                           TextColor="#392820"/>
+
+                    <SearchBar Grid.Row="1"
+           x:Name="BuscadorProductos"
+           Placeholder="Buscar producto..."
+           BackgroundColor="#F5F1EB"
+           TextColor="#392820"
+           PlaceholderColor="#888888"
+           TextChanged="BuscadorProductos_TextChanged"/>
+
+                    <Picker Grid.Row="2"
+        x:Name="SelectorCategoria"
+        Title="Todas las categorías"
+        TextColor="#392820"
+        TitleColor="#79543C"
+        SelectedIndexChanged="SelectorCategoria_SelectedIndexChanged"/>
+
+                    <CollectionView Grid.Row="3"
+                                    x:Name="ListaProductos"
+                                    SelectionMode="None">
+
+                        <CollectionView.ItemsLayout>
+                            <GridItemsLayout Orientation="Vertical"
+                                             Span="2"
+                                             HorizontalItemSpacing="10"
+                                             VerticalItemSpacing="10"/>
+                        </CollectionView.ItemsLayout>
+
+                        <CollectionView.EmptyView>
+                            <Label Text="No hay productos disponibles."
+                                   TextColor="Gray"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"/>
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+
+                                <Border BackgroundColor="#FAF7F2"
+                                        Stroke="#E5DCD0"
+                                        StrokeShape="RoundRectangle 10"
+                                        Padding="12">
+
+                                    <VerticalStackLayout Spacing="8">
+
+                                        <Image Source="{Binding ImagenUrl}"
+                                               HeightRequest="100"
+                                               Aspect="AspectFit"/>
+
+                                        <Label Text="{Binding Nombre}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               TextColor="#392820"/>
+
+                                        <Label Text="{Binding Categoria}"
+                                               FontSize="12"
+                                               TextColor="#79543C"/>
+
+                                        <Label Text="{Binding Precio,
+                                               StringFormat='${0:F2}'}"
+                                               FontSize="18"
+                                               FontAttributes="Bold"
+                                               TextColor="#79543C"/>
+
+                                        <Button Text="+ Agregar"
+        BackgroundColor="#79543C"
+        TextColor="White"
+        CornerRadius="8"
+        CommandParameter="{Binding .}"
+        Clicked="AgregarProducto_Clicked"/>
+
+                                    </VerticalStackLayout>
+
+                                </Border>
+
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+
+                    </CollectionView>
+
+                </Grid>
+
+            </Border>
+
+            <!-- Pedido actual -->
+            <Border Grid.Column="1"
+                    BackgroundColor="White"
+                    Stroke="#E5DCD0"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+
+                <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto"
+                      RowSpacing="12">
+
+                    <Label Text="Pedido actual"
+                           FontSize="23"
+                           FontAttributes="Bold"
+                           TextColor="#392820"/>
+
+                    <CollectionView Grid.Row="1"
+                                    x:Name="ListaPedido"
+                                    SelectionMode="None">
+
+                        <CollectionView.EmptyView>
+                            <Label Text="Agrega productos al pedido."
+                                   TextColor="Gray"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"/>
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+
+                                <Border Stroke="#E5DCD0"
+                                        StrokeShape="RoundRectangle 8"
+                                        Padding="10"
+                                        Margin="0,0,0,8">
+
+                                    <VerticalStackLayout Spacing="8">
+
+                                        <Label Text="{Binding NombreProducto}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               TextColor="#392820"/>
+
+                                        <Grid ColumnDefinitions="Auto,Auto,Auto,*"
+                                              ColumnSpacing="8">
+
+                                            <Button Text="-"
+        BackgroundColor="#EEE7DF"
+        TextColor="#392820"
+        WidthRequest="40"
+        CommandParameter="{Binding .}"
+        Clicked="DisminuirCantidad_Clicked"/>
+
+                                            <Label Grid.Column="1"
+                                                   Text="{Binding Cantidad}"
+                                                   FontSize="16"
+                                                   TextColor="#392820"
+                                                   VerticalOptions="Center"/>
+
+                                            <Button Grid.Column="2"
+        Text="+"
+        BackgroundColor="#EEE7DF"
+        TextColor="#392820"
+        WidthRequest="40"
+        CommandParameter="{Binding .}"
+        Clicked="AumentarCantidad_Clicked"/>
+                                            
+                                            <Label Grid.Column="3"
+                                                   Text="{Binding Subtotal,
+                                                   StringFormat='${0:F2}'}"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#392820"
+                                                   HorizontalOptions="End"
+                                                   VerticalOptions="Center"/>
+
+                                        </Grid>
+
+                                    </VerticalStackLayout>
+
+                                </Border>
+
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+
+                    </CollectionView>
+
+                    <Label Grid.Row="2"
+                           Text="Observaciones"
+                           FontAttributes="Bold"
+                           TextColor="#392820"/>
+
+                    <Editor Grid.Row="3"
+                            x:Name="TxtObservaciones"
+                            Placeholder="Indicaciones especiales..."
+                            PlaceholderColor="#888888"
+                            TextColor="#392820"
+                            BackgroundColor="#F5F1EB"
+                            HeightRequest="80"
+                            MaxLength="500"/>
+
+                    <Grid Grid.Row="4"
+                          ColumnDefinitions="*,Auto">
+
+                        <Label Text="Total:"
+                               FontSize="24"
+                               FontAttributes="Bold"
+                               TextColor="#392820"/>
+
+                        <Label Grid.Column="1"
+                               x:Name="LblTotal"
+                               Text="$0.00"
+                               FontSize="26"
+                               FontAttributes="Bold"
+                               TextColor="#392820"/>
+
+                    </Grid>
+
+                    <Button Grid.Row="5"
+        x:Name="BtnRegistrarPedido"
+        Text="Registrar pedido"
+        BackgroundColor="#79543C"
+        TextColor="White"
+        FontAttributes="Bold"
+        CornerRadius="10"
+        Clicked="RegistrarPedido_Clicked"/>
+
+                    <Button Grid.Row="6"
+        x:Name="BtnEnviarCocina"
+        Text="Enviar a cocina"
+        BackgroundColor="#386341"
+        TextColor="White"
+        FontAttributes="Bold"
+        CornerRadius="10"
+        IsEnabled="False"
+        Clicked="EnviarCocina_Clicked"/>
+
+                </Grid>
+
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

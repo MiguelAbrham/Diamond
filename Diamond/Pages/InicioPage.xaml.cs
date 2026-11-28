@@ -19,8 +19,7 @@ public partial class InicioPage : ContentPage
 
     private async void BtnPedidos_Clicked(object sender, EventArgs e)
     {
-        await DisplayAlertAsync("Pedidos",
-            "Aquí registraremos los pedidos.", "Aceptar");
+        await Shell.Current.GoToAsync(nameof(PedidosPage));
     }
 
     private async void BtnVentas_Clicked(object sender, EventArgs e)
