@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Diamond.Pages.VentasPage"
+    Title="Ventas"
+    BackgroundColor="#F7F1E8">
+
+    <ContentPage.Resources>
+
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="#754E36"/>
+        </Style>
+
+        <!-- Botones principales -->
+
+        <Style TargetType="Button">
+
+            <Setter Property="BackgroundColor" Value="#754E36"/>
+            <Setter Property="TextColor" Value="White"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="HeightRequest" Value="44"/>
+
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+
+                        <VisualState x:Name="Normal">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#754E36"/>
+                                <Setter Property="TextColor" Value="White"/>
+                            </VisualState.Setters>
+                        </VisualState>
+
+                        <VisualState x:Name="Disabled">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#D6D6D6"/>
+                                <Setter Property="TextColor" Value="#858585"/>
+                            </VisualState.Setters>
+                        </VisualState>
+
+                        <VisualState x:Name="PointerOver">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#896047"/>
+                                <Setter Property="TextColor" Value="White"/>
+                            </VisualState.Setters>
+                        </VisualState>
+
+                        <VisualState x:Name="Pressed">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#5C3C29"/>
+                                <Setter Property="TextColor" Value="White"/>
+                            </VisualState.Setters>
+                        </VisualState>
+
+                        <VisualState x:Name="Focused">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#754E36"/>
+                                <Setter Property="TextColor" Value="White"/>
+                            </VisualState.Setters>
+                        </VisualState>
+
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+
+        </Style>
+
+        <!-- Botones secundarios -->
+
+        <Style x:Key="BotonSecundario" TargetType="Button">
+
+            <Setter Property="BackgroundColor" Value="#E4D9CC"/>
+            <Setter Property="TextColor" Value="#754E36"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="HeightRequest" Value="44"/>
+
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+
+                        <VisualState x:Name="Normal">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#E4D9CC"/>
+                                <Setter Property="TextColor" Value="#754E36"/>
+                            </VisualState.Setters>
+                        </VisualState>
+
+                        <VisualState x:Name="Disabled">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#D6D6D6"/>
+                                <Setter Property="TextColor" Value="#858585"/>
+                            </VisualState.Setters>
+                        </VisualState>
+
+                        <VisualState x:Name="PointerOver">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#D5C3AF"/>
+                                <Setter Property="TextColor" Value="#754E36"/>
+                            </VisualState.Setters>
+                        </VisualState>
+
+                        <VisualState x:Name="Pressed">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#C7B19B"/>
+                                <Setter Property="TextColor" Value="#754E36"/>
+                            </VisualState.Setters>
+                        </VisualState>
+
+                        <VisualState x:Name="Focused">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#E4D9CC"/>
+                                <Setter Property="TextColor" Value="#754E36"/>
+                            </VisualState.Setters>
+                        </VisualState>
+
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*"
+          Padding="20"
+          RowSpacing="15">
+
+        <!-- Encabezado -->
+
+        <Border Grid.Row="0"
+                BackgroundColor="#754E36"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 12"
+                Padding="20,12">
+
+            <Grid ColumnDefinitions="*,Auto">
+
+                <VerticalStackLayout Spacing="3">
+
+                    <Label Text="DIAMOND | Ventas"
+                           FontSize="26"
+                           FontAttributes="Bold"
+                           TextColor="White"/>
+
+                    <Label Text="Administración y cobro de pedidos"
+                           FontSize="14"
+                           TextColor="#F7F1E8"/>
+
+                </VerticalStackLayout>
+
+                <Button Grid.Column="1"
+                        x:Name="BtnHistorial"
+                        Text="Historial de ventas"
+                        BackgroundColor="#E4D9CC"
+                        TextColor="#754E36"
+                        VerticalOptions="Center"/>
+
+            </Grid>
+
+        </Border>
+
+        <!-- Contenido principal -->
+
+        <Grid Grid.Row="1"
+              ColumnDefinitions="2*,3*"
+              ColumnSpacing="15">
+
+            <!-- Pedidos pendientes de cobro -->
+
+            <Border Grid.Column="0"
+                    BackgroundColor="White"
+                    Stroke="#E4D9CC"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+
+                <Grid RowDefinitions="Auto,Auto,Auto,*"
+                      RowSpacing="10">
+
+                    <Label Grid.Row="0"
+                           Text="Pedidos pendientes de cobro"
+                           FontSize="20"
+                           FontAttributes="Bold"/>
+
+                    <Button Grid.Row="1"
+                            x:Name="BtnActualizar"
+                            Text="Actualizar pedidos"/>
+
+                    <Label Grid.Row="2"
+                           x:Name="LblCantidadPedidos"
+                           Text="Pedidos pendientes: 0"
+                           FontSize="14"/>
+
+                    <CollectionView Grid.Row="3"
+                                    x:Name="ListaPedidos"
+                                    SelectionMode="Single">
+
+                        <CollectionView.EmptyView>
+
+                            <Label Text="No hay pedidos pendientes de cobro."
+                                   HorizontalTextAlignment="Center"
+                                   Margin="10,30"/>
+
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemsLayout>
+
+                            <LinearItemsLayout Orientation="Vertical"
+                                               ItemSpacing="10"/>
+
+                        </CollectionView.ItemsLayout>
+
+                        <CollectionView.ItemTemplate>
+
+                            <DataTemplate>
+
+                                <Border BackgroundColor="#F7F1E8"
+                                        Stroke="#E4D9CC"
+                                        StrokeShape="RoundRectangle 10"
+                                        Padding="12">
+
+                                    <VerticalStackLayout Spacing="6">
+
+                                        <Label Text="{Binding IdPedido, StringFormat='Pedido #{0}'}"
+                                               FontSize="18"
+                                               FontAttributes="Bold"/>
+
+                                        <Label Text="{Binding NombreCliente, TargetNullValue='Cliente sin registrar'}"
+                                               FontSize="15"/>
+
+                                        <Label Text="{Binding Estado}"
+                                               FontSize="13"
+                                               TextColor="#27864A"/>
+
+                                        <Label Text="{Binding Total, StringFormat='Total: ${0:N2}'}"
+                                               FontSize="18"
+                                               FontAttributes="Bold"/>
+
+                                    </VerticalStackLayout>
+
+                                </Border>
+
+                            </DataTemplate>
+
+                        </CollectionView.ItemTemplate>
+
+                    </CollectionView>
+
+                </Grid>
+
+            </Border>
+
+            <!-- Información del pedido y cobro -->
+
+            <Border Grid.Column="1"
+                    BackgroundColor="White"
+                    Stroke="#E4D9CC"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+
+                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto"
+                      RowSpacing="10">
+
+                    <!-- Pedido seleccionado -->
+
+                    <Label Grid.Row="0"
+                           x:Name="LblPedidoSeleccionado"
+                           Text="Selecciona un pedido"
+                           FontSize="22"
+                           FontAttributes="Bold"/>
+
+                    <!-- Información del cliente -->
+
+                    <Grid Grid.Row="1"
+                          ColumnDefinitions="*,Auto"
+                          ColumnSpacing="10">
+
+                        <Label x:Name="LblCliente"
+                               Text="Cliente: Sin seleccionar"
+                               FontSize="15"
+                               VerticalOptions="Center"/>
+
+                        <Button Grid.Column="1"
+                                x:Name="BtnDatosCliente"
+                                Text="Datos del cliente"
+                                BackgroundColor="#E4D9CC"
+                                TextColor="#754E36"
+                                IsEnabled="False"/>
+
+                    </Grid>
+
+                    <!-- Encabezados de productos -->
+
+                    <Grid Grid.Row="2"
+                          ColumnDefinitions="3*,*,*,*"
+                          ColumnSpacing="8"
+                          BackgroundColor="#F7F1E8"
+                          Padding="8">
+
+                        <Label Text="Producto"
+                               FontAttributes="Bold"/>
+
+                        <Label Grid.Column="1"
+                               Text="Cant."
+                               HorizontalTextAlignment="Center"
+                               FontAttributes="Bold"/>
+
+                        <Label Grid.Column="2"
+                               Text="Precio"
+                               HorizontalTextAlignment="End"
+                               FontAttributes="Bold"/>
+
+                        <Label Grid.Column="3"
+                               Text="Subtotal"
+                               HorizontalTextAlignment="End"
+                               FontAttributes="Bold"/>
+
+                    </Grid>
+
+                    <!-- Productos del pedido -->
+
+                    <CollectionView Grid.Row="3"
+                                    x:Name="ListaDetalles"
+                                    SelectionMode="None">
+
+                        <CollectionView.EmptyView>
+
+                            <Label Text="Selecciona un pedido para consultar sus productos."
+                                   HorizontalTextAlignment="Center"
+                                   Margin="10,20"/>
+
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemTemplate>
+
+                            <DataTemplate>
+
+                                <VerticalStackLayout Spacing="5">
+
+                                    <Grid ColumnDefinitions="3*,*,*,*"
+                                          ColumnSpacing="8"
+                                          Padding="8,10">
+
+                                        <Label Text="{Binding NombreProducto}"
+                                               VerticalOptions="Center"/>
+
+                                        <Label Grid.Column="1"
+                                               Text="{Binding Cantidad}"
+                                               HorizontalTextAlignment="Center"
+                                               VerticalOptions="Center"/>
+
+                                        <Label Grid.Column="2"
+                                               Text="{Binding PrecioUnitario, StringFormat='${0:N2}'}"
+                                               HorizontalTextAlignment="End"
+                                               VerticalOptions="Center"/>
+
+                                        <Label Grid.Column="3"
+                                               Text="{Binding Subtotal, StringFormat='${0:N2}'}"
+                                               HorizontalTextAlignment="End"
+                                               VerticalOptions="Center"
+                                               FontAttributes="Bold"/>
+
+                                    </Grid>
+
+                                    <BoxView HeightRequest="1"
+                                             Color="#E4D9CC"/>
+
+                                </VerticalStackLayout>
+
+                            </DataTemplate>
+
+                        </CollectionView.ItemTemplate>
+
+                    </CollectionView>
+
+                    <!-- Sección de pago -->
+
+                    <Border Grid.Row="4"
+                            BackgroundColor="#F7F1E8"
+                            Stroke="#E4D9CC"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="15">
+
+                        <VerticalStackLayout Spacing="10">
+
+                            <!-- Total a cobrar -->
+
+                            <Grid ColumnDefinitions="*,Auto">
+
+                                <Label Text="Total a cobrar:"
+                                       FontSize="20"
+                                       FontAttributes="Bold"
+                                       VerticalOptions="Center"/>
+
+                                <Label Grid.Column="1"
+                                       x:Name="LblTotal"
+                                       Text="$0.00"
+                                       FontSize="30"
+                                       FontAttributes="Bold"/>
+
+                            </Grid>
+
+                            <!-- Método de pago -->
+
+                            <Label Text="Método de pago"
+                                   FontAttributes="Bold"
+                                   FontSize="15"/>
+
+                            <Picker x:Name="SelectorMetodoPago"
+                                    Title="Selecciona el método de pago"
+                                    BackgroundColor="White"
+                                    TextColor="#754E36"
+                                    TitleColor="#754E36"
+                                    IsEnabled="False">
+
+                                <Picker.Items>
+                                    <x:String>Efectivo</x:String>
+                                    <x:String>Tarjeta</x:String>
+                                    <x:String>Transferencia</x:String>
+                                </Picker.Items>
+
+                            </Picker>
+
+                            <!-- Monto recibido -->
+
+                            <Label Text="Monto recibido"
+                                   FontAttributes="Bold"
+                                   FontSize="15"/>
+
+                            <Entry x:Name="TxtMontoRecibido"
+                                   Placeholder="0.00"
+                                   Keyboard="Numeric"
+                                   BackgroundColor="White"
+                                   TextColor="#754E36"
+                                   PlaceholderColor="#A68B76"
+                                   IsEnabled="False"/>
+
+                            <!-- Cambio -->
+
+                            <Grid ColumnDefinitions="*,Auto">
+
+                                <Label Text="Cambio:"
+                                       FontSize="20"
+                                       FontAttributes="Bold"
+                                       VerticalOptions="Center"/>
+
+                                <Label Grid.Column="1"
+                                       x:Name="LblCambio"
+                                       Text="$0.00"
+                                       FontSize="25"
+                                       FontAttributes="Bold"
+                                       TextColor="#27864A"/>
+
+                            </Grid>
+
+                            <!-- Registrar venta -->
+
+                            <Button x:Name="BtnRegistrarVenta"
+                                    Text="Registrar venta"
+                                    FontSize="17"
+                                    FontAttributes="Bold"
+                                    HeightRequest="50"
+                                    IsEnabled="False"/>
+
+                        </VerticalStackLayout>
+
+                    </Border>
+
+                </Grid>
+
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

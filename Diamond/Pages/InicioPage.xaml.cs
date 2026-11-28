@@ -1,4 +1,3 @@
-
 namespace Diamond.Pages;
 
 public partial class InicioPage : ContentPage
@@ -30,8 +29,7 @@ public partial class InicioPage : ContentPage
 
     private async void BtnVentas_Clicked(object sender, EventArgs e)
     {
-        await DisplayAlertAsync("Ventas",
-            "Aquí registraremos las ventas.", "Aceptar");
+        await Shell.Current.GoToAsync(nameof(VentasPage));
     }
 
     private async void BtnUsuarios_Clicked(object sender, EventArgs e)

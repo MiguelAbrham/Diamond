@@ -1,5 +1,4 @@
-﻿
-using CommunityToolkit.Maui.Alerts;
+﻿using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
 using Font = Microsoft.Maui.Font;
 using Diamond.Pages;
@@ -35,6 +34,10 @@ namespace Diamond
             Routing.RegisterRoute(
                 nameof(CocinaPage),
                 typeof(CocinaPage));
+
+            Routing.RegisterRoute(
+                nameof(VentasPage),
+                typeof(VentasPage));
         }
 
         public static async Task DisplaySnackbarAsync(string message)
