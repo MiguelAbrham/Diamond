@@ -206,6 +206,42 @@ namespace Diamond.API.Migrations
                     b.ToTable("RecetaDetalles");
                 });
 
+            modelBuilder.Entity("Diamond.API.Models.Venta", b =>
+                {
+                    b.Property<int>("IdVenta")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("IdVenta"));
+
+                    b.Property<decimal>("Cambio")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime>("FechaVenta")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("IdPedido")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MetodoPago")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<decimal>("MontoRecibido")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("IdVenta");
+
+                    b.HasIndex("IdPedido")
+                        .IsUnique();
+
+                    b.ToTable("Ventas");
+                });
+
             modelBuilder.Entity("Diamond.API.Models.PedidoDetalle", b =>
                 {
                     b.HasOne("Diamond.API.Models.Pedido", "Pedido")
@@ -242,6 +278,15 @@ namespace Diamond.API.Migrations
                     b.Navigation("Insumo");
 
                     b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("Diamond.API.Models.Venta", b =>
+                {
+                    b.HasOne("Diamond.API.Models.Pedido", null)
+                        .WithOne()
+                        .HasForeignKey("Diamond.API.Models.Venta", "IdPedido")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

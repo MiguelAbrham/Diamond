@@ -1,4 +1,5 @@
-﻿using Diamond.API.Models;
+﻿
+using Diamond.API.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Diamond.API.Data;
@@ -20,6 +21,8 @@ public class DiamondDbContext : DbContext
     public DbSet<Pedido> Pedidos { get; set; } = null!;
 
     public DbSet<PedidoDetalle> PedidoDetalles { get; set; } = null!;
+
+    public DbSet<Venta> Ventas { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -69,6 +72,18 @@ public class DiamondDbContext : DbContext
                 d.IdPedido,
                 d.IdProducto
             })
+            .IsUnique();
+
+        // Relación entre venta y pedido
+        modelBuilder.Entity<Venta>()
+            .HasOne<Pedido>()
+            .WithOne()
+            .HasForeignKey<Venta>(v => v.IdPedido)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Evitar ventas duplicadas de un mismo pedido
+        modelBuilder.Entity<Venta>()
+            .HasIndex(v => v.IdPedido)
             .IsUnique();
     }
 }
