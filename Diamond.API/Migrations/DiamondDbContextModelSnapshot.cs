@@ -206,6 +206,120 @@ namespace Diamond.API.Migrations
                     b.ToTable("RecetaDetalles");
                 });
 
+            modelBuilder.Entity("Diamond.API.Models.Rol", b =>
+                {
+                    b.Property<int>("IdRol")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("IdRol"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("IdRol");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Roles");
+
+                    b.HasData(
+                        new
+                        {
+                            IdRol = 1,
+                            Activo = true,
+                            Descripcion = "Acceso completo al sistema.",
+                            Nombre = "Administrador"
+                        },
+                        new
+                        {
+                            IdRol = 2,
+                            Activo = true,
+                            Descripcion = "Registro y envio de pedidos a cocina.",
+                            Nombre = "Mesero"
+                        },
+                        new
+                        {
+                            IdRol = 3,
+                            Activo = true,
+                            Descripcion = "Consulta y preparacion de pedidos.",
+                            Nombre = "Cocinero"
+                        },
+                        new
+                        {
+                            IdRol = 4,
+                            Activo = true,
+                            Descripcion = "Registro de ventas y cobro de pedidos.",
+                            Nombre = "Cajero"
+                        });
+                });
+
+            modelBuilder.Entity("Diamond.API.Models.Usuario", b =>
+                {
+                    b.Property<int>("IdUsuario")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("IdUsuario"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("ContrasenaHash")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("Correo")
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("NombreCompleto")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("NombreUsuario")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("IdUsuario");
+
+                    b.HasIndex("NombreUsuario")
+                        .IsUnique();
+
+                    b.ToTable("Usuarios");
+                });
+
+            modelBuilder.Entity("Diamond.API.Models.UsuarioRol", b =>
+                {
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdRol")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdUsuario", "IdRol");
+
+                    b.HasIndex("IdRol");
+
+                    b.ToTable("UsuarioRoles");
+                });
+
             modelBuilder.Entity("Diamond.API.Models.Venta", b =>
                 {
                     b.Property<int>("IdVenta")
@@ -280,6 +394,25 @@ namespace Diamond.API.Migrations
                     b.Navigation("Producto");
                 });
 
+            modelBuilder.Entity("Diamond.API.Models.UsuarioRol", b =>
+                {
+                    b.HasOne("Diamond.API.Models.Rol", "Rol")
+                        .WithMany("UsuarioRoles")
+                        .HasForeignKey("IdRol")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Diamond.API.Models.Usuario", "Usuario")
+                        .WithMany("UsuarioRoles")
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Rol");
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("Diamond.API.Models.Venta", b =>
                 {
                     b.HasOne("Diamond.API.Models.Pedido", null)
@@ -287,6 +420,16 @@ namespace Diamond.API.Migrations
                         .HasForeignKey("Diamond.API.Models.Venta", "IdPedido")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Diamond.API.Models.Rol", b =>
+                {
+                    b.Navigation("UsuarioRoles");
+                });
+
+            modelBuilder.Entity("Diamond.API.Models.Usuario", b =>
+                {
+                    b.Navigation("UsuarioRoles");
                 });
 #pragma warning restore 612, 618
         }
