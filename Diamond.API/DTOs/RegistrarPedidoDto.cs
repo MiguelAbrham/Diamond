@@ -11,4 +11,14 @@ public class RegistrarPedidoDto
     [MinLength(1)]
     public List<RegistrarPedidoDetalleDto> Detalles { get; set; }
         = new();
+    [Required(ErrorMessage = "El nombre del cliente es obligatorio.")]
+    [MaxLength(100)]
+    public string NombreCliente { get; set; } = string.Empty;
+
+    [MaxLength(20)]
+    public string? TelefonoCliente { get; set; }
+
+    [MaxLength(150)]
+    [EmailAddress(ErrorMessage = "El correo electrónico no es válido.")]
+    public string? CorreoCliente { get; set; }
 }

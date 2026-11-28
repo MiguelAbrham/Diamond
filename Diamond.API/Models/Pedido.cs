@@ -18,6 +18,15 @@ public class Pedido
     [Column(TypeName = "decimal(10,2)")]
     public decimal Total { get; set; }
 
+    [MaxLength(100)]
+    public string? NombreCliente { get; set; }
+
+    [MaxLength(20)]
+    public string? TelefonoCliente { get; set; }
+
+    [MaxLength(150)]
+    public string? CorreoCliente { get; set; }
+
     [MaxLength(500)]
     public string? Observaciones { get; set; }
 

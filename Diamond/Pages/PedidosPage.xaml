@@ -48,19 +48,19 @@
                            TextColor="#392820"/>
 
                     <SearchBar Grid.Row="1"
-           x:Name="BuscadorProductos"
-           Placeholder="Buscar producto..."
-           BackgroundColor="#F5F1EB"
-           TextColor="#392820"
-           PlaceholderColor="#888888"
-           TextChanged="BuscadorProductos_TextChanged"/>
+                               x:Name="BuscadorProductos"
+                               Placeholder="Buscar producto..."
+                               BackgroundColor="#F5F1EB"
+                               TextColor="#392820"
+                               PlaceholderColor="#888888"
+                               TextChanged="BuscadorProductos_TextChanged"/>
 
                     <Picker Grid.Row="2"
-        x:Name="SelectorCategoria"
-        Title="Todas las categorías"
-        TextColor="#392820"
-        TitleColor="#79543C"
-        SelectedIndexChanged="SelectorCategoria_SelectedIndexChanged"/>
+                            x:Name="SelectorCategoria"
+                            Title="Todas las categorías"
+                            TextColor="#392820"
+                            TitleColor="#79543C"
+                            SelectedIndexChanged="SelectorCategoria_SelectedIndexChanged"/>
 
                     <CollectionView Grid.Row="3"
                                     x:Name="ListaProductos"
@@ -110,11 +110,11 @@
                                                TextColor="#79543C"/>
 
                                         <Button Text="+ Agregar"
-        BackgroundColor="#79543C"
-        TextColor="White"
-        CornerRadius="8"
-        CommandParameter="{Binding .}"
-        Clicked="AgregarProducto_Clicked"/>
+                                                BackgroundColor="#79543C"
+                                                TextColor="White"
+                                                CornerRadius="8"
+                                                CommandParameter="{Binding .}"
+                                                Clicked="AgregarProducto_Clicked"/>
 
                                     </VerticalStackLayout>
 
@@ -136,15 +136,52 @@
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
 
-                <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto"
-                      RowSpacing="12">
+                <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto"
+                      RowSpacing="8">
 
-                    <Label Text="Pedido actual"
+                    <!-- Fila 0: Titulo -->
+                    <Label Grid.Row="0"
+                           Text="Pedido actual"
                            FontSize="23"
                            FontAttributes="Bold"
                            TextColor="#392820"/>
 
-                    <CollectionView Grid.Row="1"
+                    <!-- Fila 1: Datos del cliente -->
+                    <VerticalStackLayout Grid.Row="1"
+                                         Spacing="6">
+
+                        <Label Text="Datos del cliente"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="#392820"/>
+
+                        <Entry x:Name="TxtNombreCliente"
+                               Placeholder="Nombre del cliente *"
+                               PlaceholderColor="#888888"
+                               TextColor="#392820"
+                               BackgroundColor="#F5F1EB"
+                               MaxLength="100"/>
+
+                        <Entry x:Name="TxtTelefonoCliente"
+                               Placeholder="Teléfono (opcional)"
+                               PlaceholderColor="#888888"
+                               TextColor="#392820"
+                               BackgroundColor="#F5F1EB"
+                               Keyboard="Telephone"
+                               MaxLength="20"/>
+
+                        <Entry x:Name="TxtCorreoCliente"
+                               Placeholder="Correo electrónico (opcional)"
+                               PlaceholderColor="#888888"
+                               TextColor="#392820"
+                               BackgroundColor="#F5F1EB"
+                               Keyboard="Email"
+                               MaxLength="150"/>
+
+                    </VerticalStackLayout>
+
+                    <!-- Fila 2: Productos del pedido -->
+                    <CollectionView Grid.Row="2"
                                     x:Name="ListaPedido"
                                     SelectionMode="None">
 
@@ -174,11 +211,11 @@
                                               ColumnSpacing="8">
 
                                             <Button Text="-"
-        BackgroundColor="#EEE7DF"
-        TextColor="#392820"
-        WidthRequest="40"
-        CommandParameter="{Binding .}"
-        Clicked="DisminuirCantidad_Clicked"/>
+                                                    BackgroundColor="#EEE7DF"
+                                                    TextColor="#392820"
+                                                    WidthRequest="40"
+                                                    CommandParameter="{Binding .}"
+                                                    Clicked="DisminuirCantidad_Clicked"/>
 
                                             <Label Grid.Column="1"
                                                    Text="{Binding Cantidad}"
@@ -187,13 +224,13 @@
                                                    VerticalOptions="Center"/>
 
                                             <Button Grid.Column="2"
-        Text="+"
-        BackgroundColor="#EEE7DF"
-        TextColor="#392820"
-        WidthRequest="40"
-        CommandParameter="{Binding .}"
-        Clicked="AumentarCantidad_Clicked"/>
-                                            
+                                                    Text="+"
+                                                    BackgroundColor="#EEE7DF"
+                                                    TextColor="#392820"
+                                                    WidthRequest="40"
+                                                    CommandParameter="{Binding .}"
+                                                    Clicked="AumentarCantidad_Clicked"/>
+
                                             <Label Grid.Column="3"
                                                    Text="{Binding Subtotal,
                                                    StringFormat='${0:F2}'}"
@@ -213,21 +250,24 @@
 
                     </CollectionView>
 
-                    <Label Grid.Row="2"
+                    <!-- Fila 3: Titulo de observaciones -->
+                    <Label Grid.Row="3"
                            Text="Observaciones"
                            FontAttributes="Bold"
                            TextColor="#392820"/>
 
-                    <Editor Grid.Row="3"
+                    <!-- Fila 4: Campo de observaciones -->
+                    <Editor Grid.Row="4"
                             x:Name="TxtObservaciones"
                             Placeholder="Indicaciones especiales..."
                             PlaceholderColor="#888888"
                             TextColor="#392820"
                             BackgroundColor="#F5F1EB"
-                            HeightRequest="80"
+                            HeightRequest="60"
                             MaxLength="500"/>
 
-                    <Grid Grid.Row="4"
+                    <!-- Fila 5: Total del pedido -->
+                    <Grid Grid.Row="5"
                           ColumnDefinitions="*,Auto">
 
                         <Label Text="Total:"
@@ -244,24 +284,26 @@
 
                     </Grid>
 
-                    <Button Grid.Row="5"
-        x:Name="BtnRegistrarPedido"
-        Text="Registrar pedido"
-        BackgroundColor="#79543C"
-        TextColor="White"
-        FontAttributes="Bold"
-        CornerRadius="10"
-        Clicked="RegistrarPedido_Clicked"/>
-
+                    <!-- Fila 6: Registrar pedido -->
                     <Button Grid.Row="6"
-        x:Name="BtnEnviarCocina"
-        Text="Enviar a cocina"
-        BackgroundColor="#386341"
-        TextColor="White"
-        FontAttributes="Bold"
-        CornerRadius="10"
-        IsEnabled="False"
-        Clicked="EnviarCocina_Clicked"/>
+                            x:Name="BtnRegistrarPedido"
+                            Text="Registrar pedido"
+                            BackgroundColor="#79543C"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            Clicked="RegistrarPedido_Clicked"/>
+
+                    <!-- Fila 7: Enviar a cocina -->
+                    <Button Grid.Row="7"
+                            x:Name="BtnEnviarCocina"
+                            Text="Enviar a cocina"
+                            BackgroundColor="#386341"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            IsEnabled="False"
+                            Clicked="EnviarCocina_Clicked"/>
 
                 </Grid>
 

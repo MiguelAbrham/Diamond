@@ -67,6 +67,10 @@ namespace Diamond.API.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("IdPedido"));
 
+                    b.Property<string>("CorreoCliente")
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -81,9 +85,17 @@ namespace Diamond.API.Migrations
                     b.Property<bool>("InventarioDescontado")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("NombreCliente")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<string>("Observaciones")
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
+
+                    b.Property<string>("TelefonoCliente")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
 
                     b.Property<decimal>("Total")
                         .HasColumnType("decimal(10,2)");

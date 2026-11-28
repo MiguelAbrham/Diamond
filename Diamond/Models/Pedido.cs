@@ -15,4 +15,9 @@ public class Pedido
     public DateTime? FechaRealizado { get; set; }
 
     public bool InventarioDescontado { get; set; }
+    public string? NombreCliente { get; set; }
+
+    public string? TelefonoCliente { get; set; }
+
+    public string? CorreoCliente { get; set; }
 }

@@ -89,7 +89,17 @@ public class PedidosController : ControllerBase
             Estado = "Pendiente",
             Observaciones = solicitud.Observaciones?.Trim(),
             Total = 0,
-            InventarioDescontado = false
+            InventarioDescontado = false,
+
+            NombreCliente = solicitud.NombreCliente.Trim(),
+
+            TelefonoCliente = string.IsNullOrWhiteSpace(solicitud.TelefonoCliente)
+                ? null
+                : solicitud.TelefonoCliente.Trim(),
+
+            CorreoCliente = string.IsNullOrWhiteSpace(solicitud.CorreoCliente)
+                ? null
+                : solicitud.CorreoCliente.Trim()
         };
 
         var detalles = new List<PedidoDetalle>();

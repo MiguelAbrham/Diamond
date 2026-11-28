@@ -1,6 +1,8 @@
+
 using Diamond.Models;
 using Diamond.Services;
 using System.Collections.ObjectModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace Diamond.Pages;
 
@@ -14,6 +16,7 @@ public partial class PedidosPage : ContentPage
 
     private readonly ObservableCollection<PedidoDetalle> _pedidoActual
         = new();
+
     private int? _idPedidoRegistrado;
 
     private bool _registrandoPedido = false;
@@ -26,6 +29,7 @@ public partial class PedidosPage : ContentPage
         ListaPedido.ItemsSource = _pedidoActual;
 
         BtnRegistrarPedido.IsEnabled = false;
+        BtnEnviarCocina.IsEnabled = false;
     }
 
     // Cargar los productos al abrir la pagina
@@ -72,6 +76,7 @@ public partial class PedidosPage : ContentPage
 
         SelectorCategoria.SelectedIndex = 0;
     }
+
     // Buscar productos por nombre
     private void BuscadorProductos_TextChanged(
         object sender, TextChangedEventArgs e)
@@ -106,9 +111,16 @@ public partial class PedidosPage : ContentPage
 
         ListaProductos.ItemsSource = productosFiltrados;
     }
+
     // Agregar un producto al pedido
     private void AgregarProducto_Clicked(object sender, EventArgs e)
     {
+        if (_registrandoPedido ||
+            _idPedidoRegistrado.HasValue)
+        {
+            return;
+        }
+
         if (sender is Button boton &&
             boton.CommandParameter is Producto producto)
         {
@@ -141,6 +153,12 @@ public partial class PedidosPage : ContentPage
     // Aumentar la cantidad de un producto
     private void AumentarCantidad_Clicked(object sender, EventArgs e)
     {
+        if (_registrandoPedido ||
+            _idPedidoRegistrado.HasValue)
+        {
+            return;
+        }
+
         if (sender is Button boton &&
             boton.CommandParameter is PedidoDetalle detalle)
         {
@@ -151,6 +169,12 @@ public partial class PedidosPage : ContentPage
     // Disminuir la cantidad de un producto
     private void DisminuirCantidad_Clicked(object sender, EventArgs e)
     {
+        if (_registrandoPedido ||
+            _idPedidoRegistrado.HasValue)
+        {
+            return;
+        }
+
         if (sender is Button boton &&
             boton.CommandParameter is PedidoDetalle detalle)
         {
@@ -162,6 +186,12 @@ public partial class PedidosPage : ContentPage
     private void ActualizarCantidad(
         PedidoDetalle detalle, int nuevaCantidad)
     {
+        if (_registrandoPedido ||
+            _idPedidoRegistrado.HasValue)
+        {
+            return;
+        }
+
         int indice = _pedidoActual.IndexOf(detalle);
 
         if (indice < 0)
@@ -195,8 +225,93 @@ public partial class PedidosPage : ContentPage
 
         LblTotal.Text = $"${total:F2}";
 
-        BtnRegistrarPedido.IsEnabled = _pedidoActual.Count > 0;
+        BtnRegistrarPedido.IsEnabled =
+            _pedidoActual.Count > 0 &&
+            !_registrandoPedido &&
+            !_idPedidoRegistrado.HasValue;
     }
+
+    // Validar los datos del cliente
+    private async Task<bool> ValidarDatosClienteAsync()
+    {
+        string nombre = TxtNombreCliente.Text?.Trim() ?? "";
+
+        string telefono = TxtTelefonoCliente.Text?.Trim() ?? "";
+
+        string correo = TxtCorreoCliente.Text?.Trim() ?? "";
+
+        // Validar el nombre obligatorio
+        if (string.IsNullOrWhiteSpace(nombre))
+        {
+            await DisplayAlertAsync(
+                "Datos del cliente",
+                "Ingrese el nombre del cliente.",
+                "Aceptar");
+
+            TxtNombreCliente.Focus();
+
+            return false;
+        }
+
+        if (nombre.Length > 100)
+        {
+            await DisplayAlertAsync(
+                "Datos del cliente",
+                "El nombre no puede superar los 100 caracteres.",
+                "Aceptar");
+
+            return false;
+        }
+
+        // Validar la longitud del telefono
+        if (telefono.Length > 20)
+        {
+            await DisplayAlertAsync(
+                "Datos del cliente",
+                "El teléfono no puede superar los 20 caracteres.",
+                "Aceptar");
+
+            TxtTelefonoCliente.Focus();
+
+            return false;
+        }
+
+        // Validar el correo si se proporciona
+        if (!string.IsNullOrWhiteSpace(correo))
+        {
+            if (correo.Length > 150 ||
+                !new EmailAddressAttribute().IsValid(correo))
+            {
+                await DisplayAlertAsync(
+                    "Correo electrónico",
+                    "Ingrese un correo electrónico válido.",
+                    "Aceptar");
+
+                TxtCorreoCliente.Focus();
+
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Habilitar o bloquear los campos del pedido
+    private void HabilitarCamposPedido(bool habilitar)
+    {
+        ListaProductos.IsEnabled = habilitar;
+
+        ListaPedido.IsEnabled = habilitar;
+
+        TxtNombreCliente.IsEnabled = habilitar;
+
+        TxtTelefonoCliente.IsEnabled = habilitar;
+
+        TxtCorreoCliente.IsEnabled = habilitar;
+
+        TxtObservaciones.IsEnabled = habilitar;
+    }
+
     // Registrar el pedido en la base de datos
     private async void RegistrarPedido_Clicked(
         object sender, EventArgs e)
@@ -211,14 +326,33 @@ public partial class PedidosPage : ContentPage
         _registrandoPedido = true;
 
         BtnRegistrarPedido.IsEnabled = false;
-        ListaProductos.IsEnabled = false;
-        ListaPedido.IsEnabled = false;
-        TxtObservaciones.IsEnabled = false;
 
         try
         {
+            // Validar los datos antes de registrar
+            if (!await ValidarDatosClienteAsync())
+            {
+                return;
+            }
+
+            HabilitarCamposPedido(false);
+
+            // Preparar los datos del pedido
             var pedido = new RegistrarPedidoDto
             {
+                NombreCliente =
+                    TxtNombreCliente.Text?.Trim() ?? "",
+
+                TelefonoCliente =
+                    string.IsNullOrWhiteSpace(TxtTelefonoCliente.Text)
+                        ? null
+                        : TxtTelefonoCliente.Text.Trim(),
+
+                CorreoCliente =
+                    string.IsNullOrWhiteSpace(TxtCorreoCliente.Text)
+                        ? null
+                        : TxtCorreoCliente.Text.Trim(),
+
                 Observaciones = TxtObservaciones.Text?.Trim(),
 
                 Detalles = _pedidoActual
@@ -230,6 +364,7 @@ public partial class PedidosPage : ContentPage
                     .ToList()
             };
 
+            // Enviar el pedido a la API
             var resultado = await _pedidoService
                 .RegistrarPedidoAsync(pedido);
 
@@ -255,8 +390,10 @@ public partial class PedidosPage : ContentPage
                 return;
             }
 
+            // Guardar el identificador del pedido registrado
             _idPedidoRegistrado = resultado.Pedido.IdPedido;
 
+            // Mostrar el total calculado por la API
             LblTotal.Text = $"${resultado.Pedido.Total:F2}";
 
             BtnRegistrarPedido.Text = "Pedido registrado";
@@ -265,7 +402,9 @@ public partial class PedidosPage : ContentPage
 
             await DisplayAlertAsync(
                 "Pedido registrado",
-                $"Pedido #{_idPedidoRegistrado} guardado correctamente.",
+                $"Pedido #{_idPedidoRegistrado} guardado correctamente.\n\n" +
+                $"Cliente: {pedido.NombreCliente}\n" +
+                $"Total: ${resultado.Pedido.Total:F2}",
                 "Aceptar");
         }
         catch (Exception ex)
@@ -282,19 +421,19 @@ public partial class PedidosPage : ContentPage
 
             bool puedeEditar = !_idPedidoRegistrado.HasValue;
 
-            ListaProductos.IsEnabled = puedeEditar;
-            ListaPedido.IsEnabled = puedeEditar;
-            TxtObservaciones.IsEnabled = puedeEditar;
+            HabilitarCamposPedido(puedeEditar);
 
             BtnRegistrarPedido.IsEnabled =
                 puedeEditar && _pedidoActual.Count > 0;
         }
     }
+
     // Enviar el pedido registrado a cocina
     private async void EnviarCocina_Clicked(
         object sender, EventArgs e)
     {
         if (_enviandoCocina ||
+            _registrandoPedido ||
             !_idPedidoRegistrado.HasValue)
         {
             return;
@@ -351,6 +490,7 @@ public partial class PedidosPage : ContentPage
                 _idPedidoRegistrado.HasValue;
         }
     }
+
     // Preparar la pantalla para un nuevo pedido
     private void LimpiarPedido()
     {
@@ -358,20 +498,27 @@ public partial class PedidosPage : ContentPage
 
         _pedidoActual.Clear();
 
+        // Limpiar los datos del cliente
+        TxtNombreCliente.Text = "";
+
+        TxtTelefonoCliente.Text = "";
+
+        TxtCorreoCliente.Text = "";
+
+        // Limpiar las observaciones
         TxtObservaciones.Text = "";
 
+        // Restablecer el total
         LblTotal.Text = "$0.00";
 
+        // Restablecer los botones
         BtnRegistrarPedido.Text = "Registrar pedido";
 
         BtnRegistrarPedido.IsEnabled = false;
 
         BtnEnviarCocina.IsEnabled = false;
 
-        ListaProductos.IsEnabled = true;
-
-        ListaPedido.IsEnabled = true;
-
-        TxtObservaciones.IsEnabled = true;
+        // Habilitar los campos para un nuevo pedido
+        HabilitarCamposPedido(true);
     }
 }
