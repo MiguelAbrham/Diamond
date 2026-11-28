@@ -1,3 +1,4 @@
+
 using Diamond.Models;
 using Diamond.Services;
 
@@ -65,6 +66,22 @@ public partial class RegistrarProductoPage : ContentPage
             return;
         }
 
+        // Obtener el modo de preparación
+        string? modoPreparacion = ModoPreparacionEditor.Text?.Trim();
+
+        // Validar modo de preparación
+        if (modoPreparacion != null && modoPreparacion.Length > 3000)
+        {
+            await DisplayAlertAsync(
+                "Aviso",
+                "El modo de preparación no puede superar los 3000 caracteres.",
+                "Aceptar");
+
+            ModoPreparacionEditor.Focus();
+
+            return;
+        }
+
         // Crear el producto
         var producto = new Producto
         {
@@ -73,6 +90,9 @@ public partial class RegistrarProductoPage : ContentPage
             Categoria = CategoriaPicker.SelectedItem.ToString()!,
             Precio = precio,
             ImagenUrl = ImagenUrlEntry.Text?.Trim() ?? "",
+            ModoPreparacion = string.IsNullOrWhiteSpace(modoPreparacion)
+                ? null
+                : modoPreparacion,
             Activo = true
         };
 

@@ -110,6 +110,33 @@
                 TextColor="#493025"
                 PlaceholderColor="#826A59"/>
 
+            <!-- Modo de preparación -->
+
+            <Label
+                Text="Modo de preparación (opcional)"
+                FontAttributes="Bold"
+                TextColor="#493025"/>
+
+            <Label
+                Text="Agrega o modifica los pasos que deberá seguir el encargado de cocina."
+                FontSize="13"
+                TextColor="#826A59"/>
+
+            <Editor
+                x:Name="ModoPreparacionEditor"
+                Placeholder="1. Preparar los ingredientes.&#10;2. Elaborar el producto.&#10;3. Servir."
+                HeightRequest="180"
+                MaxLength="3000"
+                BackgroundColor="White"
+                TextColor="#493025"
+                PlaceholderColor="#826A59"/>
+
+            <Label
+                Text="Máximo 3000 caracteres."
+                FontSize="12"
+                TextColor="#826A59"
+                HorizontalOptions="End"/>
+
             <!-- Botones -->
 
             <Grid

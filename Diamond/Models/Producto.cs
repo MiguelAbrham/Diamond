@@ -1,4 +1,5 @@
-﻿namespace Diamond.Models;
+﻿
+namespace Diamond.Models;
 
 public class Producto
 {
@@ -13,6 +14,8 @@ public class Producto
     public decimal Precio { get; set; }
 
     public string? ImagenUrl { get; set; }
+
+    public string? ModoPreparacion { get; set; }
 
     public bool Activo { get; set; } = true;
 }

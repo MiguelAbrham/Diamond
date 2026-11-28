@@ -1,3 +1,4 @@
+
 using Diamond.Models;
 using Diamond.Services;
 
@@ -40,6 +41,9 @@ public partial class ModificarProductoPage : ContentPage
         PrecioEntry.Text = _producto.Precio.ToString("F2");
 
         ImagenUrlEntry.Text = _producto.ImagenUrl;
+
+        // Cargar las instrucciones de preparación
+        ModoPreparacionEditor.Text = _producto.ModoPreparacion ?? "";
     }
 
     // Guardar las modificaciones del producto
@@ -79,6 +83,22 @@ public partial class ModificarProductoPage : ContentPage
             return;
         }
 
+        // Obtener el modo de preparación
+        string? modoPreparacion = ModoPreparacionEditor.Text?.Trim();
+
+        // Validar modo de preparación
+        if (modoPreparacion != null && modoPreparacion.Length > 3000)
+        {
+            await DisplayAlertAsync(
+                "Aviso",
+                "El modo de preparación no puede superar los 3000 caracteres.",
+                "Aceptar");
+
+            ModoPreparacionEditor.Focus();
+
+            return;
+        }
+
         // Preparar los datos modificados
         var productoModificado = new Producto
         {
@@ -88,6 +108,9 @@ public partial class ModificarProductoPage : ContentPage
             Categoria = CategoriaPicker.SelectedItem.ToString()!,
             Precio = precio,
             ImagenUrl = ImagenUrlEntry.Text?.Trim() ?? "",
+            ModoPreparacion = string.IsNullOrWhiteSpace(modoPreparacion)
+                ? null
+                : modoPreparacion,
             Activo = _producto.Activo
         };
 
