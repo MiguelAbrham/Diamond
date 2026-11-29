@@ -49,7 +49,30 @@ public partial class CocinaPage : ContentPage
     {
         base.OnAppearing();
 
+        // Mostrar al empleado que tiene la sesión iniciada
+        LblEmpleadoActual.Text =
+            $"Empleado en sesión: " +
+            $"{SesionService.UsuarioActual?.NombreCompleto ?? "Sin identificar"}";
+
         await CargarPedidosAsync();
+    }
+
+    // Obtener el nombre del responsable de una operación
+    private static string ObtenerNombreResponsable(
+        string? nombre,
+        int? idUsuario)
+    {
+        if (!string.IsNullOrWhiteSpace(nombre))
+        {
+            return nombre;
+        }
+
+        if (idUsuario.HasValue && idUsuario.Value > 0)
+        {
+            return $"Empleado #{idUsuario.Value}";
+        }
+
+        return "Sin registro";
     }
 
     // Consultar los pedidos que están en cocina
@@ -155,6 +178,15 @@ public partial class CocinaPage : ContentPage
 
         LblPedidoSeleccionado.Text =
             $"Pedido #{pedido.IdPedido}";
+
+        // Mostrar al empleado que registró el pedido
+        string responsableRegistro =
+            ObtenerNombreResponsable(
+                pedido.NombreUsuarioRegistro,
+                pedido.IdUsuarioRegistro);
+
+        LblResponsableRegistro.Text =
+            $"Registrado por: {responsableRegistro}";
 
         LblCliente.Text =
             string.IsNullOrWhiteSpace(pedido.NombreCliente)
@@ -265,6 +297,30 @@ public partial class CocinaPage : ContentPage
         }
     }
 
+    // Consultar al responsable real de la preparación
+    private async Task<string> ObtenerResponsablePreparacionAsync(
+        int idPedido)
+    {
+        try
+        {
+            var pedido = await _pedidoService
+                .ObtenerPedidoPorIdAsync(idPedido);
+
+            if (pedido == null)
+            {
+                return "No se pudo consultar";
+            }
+
+            return ObtenerNombreResponsable(
+                pedido.NombreUsuarioPreparacion,
+                pedido.IdUsuarioPreparacion);
+        }
+        catch
+        {
+            return "No se pudo consultar";
+        }
+    }
+
     // Marcar un pedido como realizado
     private async void RealizarPedido_Clicked(
         object? sender, EventArgs e)
@@ -291,10 +347,15 @@ public partial class CocinaPage : ContentPage
 
         try
         {
+            string empleado =
+                SesionService.UsuarioActual?.NombreCompleto
+                ?? "Sin identificar";
+
             bool confirmar = await DisplayAlertAsync(
                 "Confirmar pedido",
                 $"¿Confirmas que el pedido #{idPedido} " +
                 "ha sido preparado completamente?\n\n" +
+                $"Empleado en sesión: {empleado}\n\n" +
                 "Se descontarán los insumos del inventario.",
                 "Sí, realizar pedido",
                 "Cancelar");
@@ -313,9 +374,14 @@ public partial class CocinaPage : ContentPage
 
             if (resultado.Exito)
             {
+                // Consultar el responsable confirmado por la API
+                string responsable =
+                    await ObtenerResponsablePreparacionAsync(idPedido);
+
                 await DisplayAlertAsync(
                     "Pedido realizado",
                     $"El pedido #{idPedido} se realizó correctamente.\n\n" +
+                    $"Preparado por: {responsable}\n\n" +
                     "El inventario se actualizó automáticamente.",
                     "Aceptar");
 
@@ -325,10 +391,14 @@ public partial class CocinaPage : ContentPage
             // Comprobar si otro dispositivo realizó el pedido
             if (await VerificarPedidoRealizadoAsync(idPedido))
             {
+                string responsable =
+                    await ObtenerResponsablePreparacionAsync(idPedido);
+
                 await DisplayAlertAsync(
                     "Pedido realizado",
                     $"El pedido #{idPedido} ya se encuentra realizado " +
-                    "y su inventario fue descontado.",
+                    "y su inventario fue descontado.\n\n" +
+                    $"Preparado por: {responsable}",
                     "Aceptar");
 
                 return;
@@ -350,10 +420,14 @@ public partial class CocinaPage : ContentPage
             // antes de que se perdiera la conexión
             if (await VerificarPedidoRealizadoAsync(idPedido))
             {
+                string responsable =
+                    await ObtenerResponsablePreparacionAsync(idPedido);
+
                 await DisplayAlertAsync(
                     "Pedido realizado",
                     $"Se confirmó que el pedido #{idPedido} " +
-                    "fue realizado y su inventario actualizado.",
+                    "fue realizado y su inventario actualizado.\n\n" +
+                    $"Preparado por: {responsable}",
                     "Aceptar");
             }
             else
@@ -401,7 +475,8 @@ public partial class CocinaPage : ContentPage
                 .ObtenerPedidoPorIdAsync(idPedido);
 
             return pedido != null &&
-                   pedido.Estado == "Realizado" &&
+                   (pedido.Estado == "Realizado" ||
+                    pedido.Estado == "Venta realizada") &&
                    pedido.InventarioDescontado;
         }
         catch
@@ -423,6 +498,8 @@ public partial class CocinaPage : ContentPage
 
         LblPedidoSeleccionado.Text = "Selecciona un pedido";
 
+        LblResponsableRegistro.Text = "Registrado por: --";
+
         LblCliente.Text = "Cliente: --";
 
         LblObservaciones.Text = "Sin observaciones";
@@ -430,7 +507,7 @@ public partial class CocinaPage : ContentPage
         ListaRecetas.ItemsSource = null;
 
         BtnRealizarPedido.IsEnabled = false;
-        
+
         BtnDatosCliente.IsEnabled = false;
     }
 
@@ -462,14 +539,19 @@ public partial class CocinaPage : ContentPage
                 ? "No registrado"
                 : pedido.CorreoCliente;
 
+        string responsable =
+            ObtenerNombreResponsable(
+                pedido.NombreUsuarioRegistro,
+                pedido.IdUsuarioRegistro);
+
         await DisplayAlertAsync(
             $"Datos del cliente - Pedido #{pedido.IdPedido}",
 
             $"Nombre:\n{nombre}\n\n" +
             $"Teléfono:\n{telefono}\n\n" +
-            $"Correo electrónico:\n{correo}",
+            $"Correo electrónico:\n{correo}\n\n" +
+            $"Registrado por:\n{responsable}",
 
             "Cerrar");
     }
-
 }

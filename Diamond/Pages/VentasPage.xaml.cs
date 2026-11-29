@@ -40,7 +40,60 @@ public partial class VentasPage : ContentPage
     {
         base.OnAppearing();
 
+        MostrarEmpleadoActual();
+
         await CargarPedidosAsync();
+    }
+
+    // Mostrar al empleado que tiene la sesión iniciada
+    private void MostrarEmpleadoActual()
+    {
+        string empleado =
+            SesionService.SesionActiva
+                ? TextoDisponible(
+                    SesionService.UsuarioActual?.NombreCompleto)
+                : "Sin sesión activa";
+
+        LblEmpleadoActual.Text =
+            $"Empleado en sesión: {empleado}";
+    }
+
+    // Obtener el nombre del responsable de una operación
+    private static string ObtenerNombreResponsable(
+        string? nombre,
+        int? idUsuario)
+    {
+        if (!string.IsNullOrWhiteSpace(nombre))
+        {
+            return nombre;
+        }
+
+        if (idUsuario.HasValue && idUsuario.Value > 0)
+        {
+            return $"Empleado #{idUsuario.Value}";
+        }
+
+        return "Sin registro";
+    }
+
+    // Mostrar responsables del pedido seleccionado
+    private void MostrarResponsablesPedido(Pedido pedido)
+    {
+        string responsableRegistro =
+            ObtenerNombreResponsable(
+                pedido.NombreUsuarioRegistro,
+                pedido.IdUsuarioRegistro);
+
+        string responsablePreparacion =
+            ObtenerNombreResponsable(
+                pedido.NombreUsuarioPreparacion,
+                pedido.IdUsuarioPreparacion);
+
+        LblResponsableRegistro.Text =
+            $"Registrado por: {responsableRegistro}";
+
+        LblResponsablePreparacion.Text =
+            $"Preparado por: {responsablePreparacion}";
     }
 
     // Cargar pedidos pendientes de cobro
@@ -98,7 +151,7 @@ public partial class VentasPage : ContentPage
     private async void PedidoSeleccionado_Changed(
         object? sender, SelectionChangedEventArgs e)
     {
-        if (_registrandoVenta)
+        if (_registrandoVenta || _cargandoPedidos)
             return;
 
         int versionActual = ++_versionSeleccion;
@@ -132,6 +185,9 @@ public partial class VentasPage : ContentPage
             $"Cliente: {TextoDisponible(pedido.NombreCliente)}";
 
         LblTotal.Text = $"${pedido.Total:N2}";
+
+        // Mostrar al mesero y al cocinero responsables
+        MostrarResponsablesPedido(pedido);
 
         BtnDatosCliente.IsEnabled = true;
 
@@ -173,16 +229,32 @@ public partial class VentasPage : ContentPage
     private async void DatosCliente_Clicked(
         object? sender, EventArgs e)
     {
-        if (_pedidoSeleccionado == null)
+        if (_pedidoSeleccionado == null ||
+            _registrandoVenta ||
+            _cargandoPedidos)
+        {
             return;
+        }
 
         var pedido = _pedidoSeleccionado;
+
+        string responsableRegistro =
+            ObtenerNombreResponsable(
+                pedido.NombreUsuarioRegistro,
+                pedido.IdUsuarioRegistro);
+
+        string responsablePreparacion =
+            ObtenerNombreResponsable(
+                pedido.NombreUsuarioPreparacion,
+                pedido.IdUsuarioPreparacion);
 
         await DisplayAlertAsync(
             $"Datos del cliente - Pedido #{pedido.IdPedido}",
             $"Nombre:\n{TextoDisponible(pedido.NombreCliente)}\n\n" +
             $"Teléfono:\n{TextoDisponible(pedido.TelefonoCliente)}\n\n" +
-            $"Correo electrónico:\n{TextoDisponible(pedido.CorreoCliente)}",
+            $"Correo electrónico:\n{TextoDisponible(pedido.CorreoCliente)}\n\n" +
+            $"Registrado por:\n{responsableRegistro}\n\n" +
+            $"Preparado por:\n{responsablePreparacion}",
             "Cerrar");
     }
 
@@ -253,7 +325,9 @@ public partial class VentasPage : ContentPage
         bool disponible =
             _pedidoSeleccionado != null &&
             _detallesCargados &&
-            !_registrandoVenta;
+            !_registrandoVenta &&
+            !_cargandoPedidos &&
+            SesionService.SesionActiva;
 
         SelectorMetodoPago.IsEnabled = disponible;
 
@@ -297,9 +371,22 @@ public partial class VentasPage : ContentPage
         object? sender, EventArgs e)
     {
         if (_registrandoVenta ||
+            _cargandoPedidos ||
             _pedidoSeleccionado == null ||
             !_detallesCargados)
         {
+            return;
+        }
+
+        if (!SesionService.SesionActiva)
+        {
+            await DisplayAlertAsync(
+                "Sesión expirada",
+                "Debes iniciar sesión nuevamente.",
+                "Aceptar");
+
+            SesionService.CerrarSesion();
+
             return;
         }
 
@@ -352,10 +439,27 @@ public partial class VentasPage : ContentPage
 
         try
         {
+            string responsableRegistro =
+                ObtenerNombreResponsable(
+                    pedido.NombreUsuarioRegistro,
+                    pedido.IdUsuarioRegistro);
+
+            string responsablePreparacion =
+                ObtenerNombreResponsable(
+                    pedido.NombreUsuarioPreparacion,
+                    pedido.IdUsuarioPreparacion);
+
+            string empleadoActual =
+                TextoDisponible(
+                    SesionService.UsuarioActual?.NombreCompleto);
+
             bool confirmar = await DisplayAlertAsync(
                 "Confirmar venta",
                 $"Pedido: #{pedido.IdPedido}\n" +
                 $"Cliente: {TextoDisponible(pedido.NombreCliente)}\n\n" +
+                $"Registrado por: {responsableRegistro}\n" +
+                $"Preparado por: {responsablePreparacion}\n" +
+                $"Empleado en sesión: {empleadoActual}\n\n" +
                 $"Método de pago: {metodo}\n" +
                 $"Total: ${pedido.Total:N2}\n" +
                 $"Monto recibido: ${montoRecibido:N2}\n" +
@@ -366,6 +470,9 @@ public partial class VentasPage : ContentPage
 
             if (!confirmar)
                 return;
+
+            // El responsable de la venta se obtiene del token JWT
+            // directamente en la API.
 
             var solicitud = new RegistrarVentaDto
             {
@@ -382,7 +489,8 @@ public partial class VentasPage : ContentPage
                 actualizarPedidos = true;
 
                 await MostrarVentaRegistradaAsync(
-                    resultado.Venta);
+                    resultado.Venta,
+                    pedido);
             }
             else
             {
@@ -395,7 +503,8 @@ public partial class VentasPage : ContentPage
                     actualizarPedidos = true;
 
                     await MostrarVentaExistenteAsync(
-                        ventaExistente);
+                        ventaExistente,
+                        pedido);
                 }
                 else
                 {
@@ -420,7 +529,8 @@ public partial class VentasPage : ContentPage
             if (ventaExistente != null)
             {
                 await MostrarVentaExistenteAsync(
-                    ventaExistente);
+                    ventaExistente,
+                    pedido);
             }
             else
             {
@@ -444,13 +554,39 @@ public partial class VentasPage : ContentPage
         }
     }
 
-    // Mostrar confirmación de venta
-    private async Task MostrarVentaRegistradaAsync(Venta venta)
+    // Obtener al responsable confirmado de una venta
+    private string ObtenerResponsableVenta(Venta venta)
     {
+        return ObtenerNombreResponsable(
+            venta.NombreUsuarioVenta,
+            venta.IdUsuarioVenta);
+    }
+
+    // Mostrar confirmación de venta
+    private async Task MostrarVentaRegistradaAsync(
+        Venta venta,
+        Pedido pedido)
+    {
+        string responsableRegistro =
+            ObtenerNombreResponsable(
+                pedido.NombreUsuarioRegistro,
+                pedido.IdUsuarioRegistro);
+
+        string responsablePreparacion =
+            ObtenerNombreResponsable(
+                pedido.NombreUsuarioPreparacion,
+                pedido.IdUsuarioPreparacion);
+
+        string responsableVenta =
+            ObtenerResponsableVenta(venta);
+
         await DisplayAlertAsync(
             "Venta realizada",
             $"Venta: #{venta.IdVenta}\n" +
             $"Pedido: #{venta.IdPedido}\n\n" +
+            $"Registrado por: {responsableRegistro}\n" +
+            $"Preparado por: {responsablePreparacion}\n" +
+            $"Cobrado por: {responsableVenta}\n\n" +
             $"Método de pago: {venta.MetodoPago}\n" +
             $"Total: ${venta.Total:N2}\n" +
             $"Monto recibido: ${venta.MontoRecibido:N2}\n" +
@@ -460,12 +596,30 @@ public partial class VentasPage : ContentPage
     }
 
     // Informar que el pedido ya fue cobrado
-    private async Task MostrarVentaExistenteAsync(Venta venta)
+    private async Task MostrarVentaExistenteAsync(
+        Venta venta,
+        Pedido pedido)
     {
+        string responsableRegistro =
+            ObtenerNombreResponsable(
+                pedido.NombreUsuarioRegistro,
+                pedido.IdUsuarioRegistro);
+
+        string responsablePreparacion =
+            ObtenerNombreResponsable(
+                pedido.NombreUsuarioPreparacion,
+                pedido.IdUsuarioPreparacion);
+
+        string responsableVenta =
+            ObtenerResponsableVenta(venta);
+
         await DisplayAlertAsync(
             "Venta existente",
             $"El pedido #{venta.IdPedido} ya tiene una venta registrada.\n\n" +
-            $"Venta: #{venta.IdVenta}\n" +
+            $"Venta: #{venta.IdVenta}\n\n" +
+            $"Registrado por: {responsableRegistro}\n" +
+            $"Preparado por: {responsablePreparacion}\n" +
+            $"Cobrado por: {responsableVenta}\n\n" +
             $"Método de pago: {venta.MetodoPago}\n" +
             $"Total: ${venta.Total:N2}\n\n" +
             "Verifica estos datos. No vuelvas a cobrar el pedido.",
@@ -492,6 +646,7 @@ public partial class VentasPage : ContentPage
     {
         ListaPedidos.IsEnabled = habilitar;
         BtnActualizar.IsEnabled = habilitar;
+
         BtnHistorial.IsEnabled =
             habilitar && !_consultandoHistorial;
 
@@ -531,9 +686,12 @@ public partial class VentasPage : ContentPage
 
             var resumen = ventas
                 .OrderByDescending(v => v.FechaVenta)
+                .ThenByDescending(v => v.IdVenta)
                 .Take(10)
                 .Select(v =>
                     $"Venta #{v.IdVenta} - Pedido #{v.IdPedido}\n" +
+                    $"Fecha: {v.FechaVenta.ToLocalTime():dd/MM/yyyy HH:mm}\n" +
+                    $"Cobrado por: {ObtenerResponsableVenta(v)}\n" +
                     $"Método: {v.MetodoPago}\n" +
                     $"Total: ${v.Total:N2}");
 
@@ -575,6 +733,11 @@ public partial class VentasPage : ContentPage
         ListaDetalles.ItemsSource = null;
 
         LblPedidoSeleccionado.Text = "Selecciona un pedido";
+
+        LblResponsableRegistro.Text = "Registrado por: --";
+
+        LblResponsablePreparacion.Text = "Preparado por: --";
+
         LblCliente.Text = "Cliente: Sin seleccionar";
         LblTotal.Text = "$0.00";
         LblCambio.Text = "$0.00";

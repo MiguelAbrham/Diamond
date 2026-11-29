@@ -27,6 +27,10 @@
                        FontSize="15"
                        TextColor="#E8D8C5"/>
 
+                <Label x:Name="LblEmpleadoActual"
+                       FontSize="14"
+                       TextColor="#E8D8C5"/>
+
             </VerticalStackLayout>
 
         </Border>
@@ -105,6 +109,12 @@
                                                FontSize="14"
                                                TextColor="#795548"/>
 
+                                        <!-- Responsable del registro -->
+                                        <Label Text="{Binding NombreUsuarioRegistro, StringFormat='Registrado por: {0}', TargetNullValue='Responsable sin identificar'}"
+                                               FontSize="13"
+                                               LineBreakMode="WordWrap"
+                                               TextColor="#795548"/>
+
                                         <Label Text="{Binding Estado}"
                                                FontSize="14"
                                                FontAttributes="Bold"
@@ -134,14 +144,23 @@
                 <Grid RowDefinitions="Auto,Auto,Auto,*,Auto"
                       RowSpacing="10">
 
-                    <!-- Número del pedido -->
-                    <Label Grid.Row="0"
-                           x:Name="LblPedidoSeleccionado"
-                           Text="Selecciona un pedido"
-                           FontSize="24"
-                           FontAttributes="Bold"
-                           TextColor="#503427"/>
+                    <!-- Número del pedido y responsable -->
+                    <VerticalStackLayout Grid.Row="0"
+                                         Spacing="5">
 
+                        <Label x:Name="LblPedidoSeleccionado"
+                               Text="Selecciona un pedido"
+                               FontSize="24"
+                               FontAttributes="Bold"
+                               TextColor="#503427"/>
+
+                        <Label x:Name="LblResponsableRegistro"
+                               Text="Registrado por: --"
+                               FontSize="14"
+                               LineBreakMode="WordWrap"
+                               TextColor="#795548"/>
+
+                    </VerticalStackLayout>
 
                     <!-- Información del cliente -->
                     <Grid Grid.Row="1"

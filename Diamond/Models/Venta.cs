@@ -15,4 +15,18 @@ public class Venta
     public decimal MontoRecibido { get; set; }
 
     public decimal Cambio { get; set; }
+
+    // ==========================================
+    // AUDITORÍA DE EMPLEADOS
+    // ==========================================
+
+    // Empleado que registró la venta
+    public int? IdUsuarioVenta { get; set; }
+
+    public string? NombreUsuarioVenta { get; set; }
+
+    // Nombre para mostrar en la interfaz
+    public string ResponsableVenta =>
+        NombreUsuarioVenta ??
+        "Sin registro de empleado";
 }

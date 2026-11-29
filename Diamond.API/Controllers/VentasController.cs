@@ -2,11 +2,13 @@
 using Diamond.API.Data;
 using Diamond.API.Models;
 using Diamond.API.DTOs;
+using Diamond.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
 using System.Data;
+using System.Security.Claims;
 
 namespace Diamond.API.Controllers;
 
@@ -16,10 +18,14 @@ namespace Diamond.API.Controllers;
 public class VentasController : ControllerBase
 {
     private readonly DiamondDbContext _context;
+    private readonly AuditoriaService _auditoriaService;
 
-    public VentasController(DiamondDbContext context)
+    public VentasController(
+        DiamondDbContext context,
+        AuditoriaService auditoriaService)
     {
         _context = context;
+        _auditoriaService = auditoriaService;
     }
 
     // Consultar todas las ventas
@@ -30,6 +36,10 @@ public class VentasController : ControllerBase
             .AsNoTracking()
             .OrderByDescending(v => v.FechaVenta)
             .ToListAsync();
+
+        // Cargar los nombres de los cajeros
+        await _auditoriaService
+            .CargarResponsablesVentasAsync(ventas);
 
         return Ok(ventas);
     }
@@ -46,6 +56,10 @@ public class VentasController : ControllerBase
         {
             return NotFound("La venta no existe.");
         }
+
+        // Cargar el nombre del cajero
+        await _auditoriaService
+            .CargarResponsableVentaAsync(venta);
 
         return Ok(venta);
     }
@@ -64,6 +78,10 @@ public class VentasController : ControllerBase
                     v.IdPedido == p.IdPedido))
             .OrderBy(p => p.FechaRealizado)
             .ToListAsync();
+
+        // Cargar los nombres del mesero y cocinero
+        await _auditoriaService
+            .CargarResponsablesPedidosAsync(pedidos);
 
         return Ok(pedidos);
     }
@@ -84,6 +102,10 @@ public class VentasController : ControllerBase
                 "El pedido no tiene una venta registrada.");
         }
 
+        // Cargar el nombre del cajero
+        await _auditoriaService
+            .CargarResponsableVentaAsync(venta);
+
         return Ok(venta);
     }
 
@@ -92,6 +114,15 @@ public class VentasController : ControllerBase
     public async Task<ActionResult<Venta>> RegistrarVenta(
         RegistrarVentaDto solicitud)
     {
+        // Obtener el empleado desde el token JWT validado
+        if (!int.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out int idUsuario) || idUsuario <= 0)
+        {
+            return Unauthorized(
+                "No se pudo identificar al empleado.");
+        }
+
         // Validar y normalizar el método de pago
         string? metodoPago = solicitud.MetodoPago?
             .Trim()
@@ -227,8 +258,15 @@ public class VentasController : ControllerBase
                 MetodoPago = metodoPago,
                 Total = total,
                 MontoRecibido = montoRecibido,
-                Cambio = cambio
+                Cambio = cambio,
+
+                // Registrar al empleado responsable
+                IdUsuarioVenta = idUsuario
             };
+
+            // Cargar el nombre del empleado responsable
+            await _auditoriaService
+                .CargarResponsableVentaAsync(venta);
 
             // Agregar la venta
             _context.Ventas.Add(venta);

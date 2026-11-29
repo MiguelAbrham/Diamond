@@ -1,4 +1,5 @@
 ﻿using Diamond.API.Data;
+using Diamond.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Diamond.API.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Diamond.API.DTOs;
 using MySqlConnector;
 using System.Data;
+using System.Security.Claims;
 
 namespace Diamond.API.Controllers;
 
@@ -15,10 +17,14 @@ namespace Diamond.API.Controllers;
 public class PedidosController : ControllerBase
 {
     private readonly DiamondDbContext _context;
+    private readonly AuditoriaService _auditoriaService;
 
-    public PedidosController(DiamondDbContext context)
+    public PedidosController(
+        DiamondDbContext context,
+        AuditoriaService auditoriaService)
     {
         _context = context;
+        _auditoriaService = auditoriaService;
     }
 
     // Consultar todos los pedidos
@@ -30,6 +36,8 @@ public class PedidosController : ControllerBase
             .AsNoTracking()
             .OrderByDescending(p => p.FechaPedido)
             .ToListAsync();
+
+        await _auditoriaService.CargarResponsablesPedidosAsync(pedidos);
 
         return Ok(pedidos);
     }
@@ -48,6 +56,8 @@ public class PedidosController : ControllerBase
             return NotFound("El pedido no existe.");
         }
 
+        await _auditoriaService.CargarResponsablesPedidoAsync(pedido);
+
         return Ok(pedido);
     }
 
@@ -63,6 +73,8 @@ public class PedidosController : ControllerBase
             .OrderBy(p => p.FechaPedido)
             .ToListAsync();
 
+        await _auditoriaService.CargarResponsablesPedidosAsync(pedidos);
+
         return Ok(pedidos);
     }
     // Registrar un nuevo pedido
@@ -71,6 +83,13 @@ public class PedidosController : ControllerBase
     public async Task<ActionResult<Pedido>> RegistrarPedido(
         RegistrarPedidoDto solicitud)
     {
+        // Obtener el empleado desde el token JWT validado
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out int idUsuario) || idUsuario <= 0)
+        {
+            return Unauthorized("No se pudo identificar al empleado.");
+        }
+
         // Validar que el pedido tenga productos
         if (solicitud.Detalles == null ||
             solicitud.Detalles.Count == 0)
@@ -96,6 +115,7 @@ public class PedidosController : ControllerBase
             Observaciones = solicitud.Observaciones?.Trim(),
             Total = 0,
             InventarioDescontado = false,
+            IdUsuarioRegistro = idUsuario,
 
             NombreCliente = solicitud.NombreCliente.Trim(),
 
@@ -168,6 +188,8 @@ public class PedidosController : ControllerBase
         // Guardar los cambios en la base de datos
         await _context.SaveChangesAsync();
 
+        await _auditoriaService.CargarResponsablesPedidoAsync(pedido);
+
         return Created(
             $"/api/pedidos/{pedido.IdPedido}",
             pedido);
@@ -234,6 +256,8 @@ public class PedidosController : ControllerBase
         // Guardar los cambios en la base de datos
         await _context.SaveChangesAsync();
 
+        await _auditoriaService.CargarResponsablesPedidoAsync(pedido);
+
         return Ok(pedido);
     }
     // Marcar un pedido como realizado y descontar inventario
@@ -241,6 +265,13 @@ public class PedidosController : ControllerBase
     [Authorize(Policy = "GestionCocina")]
     public async Task<IActionResult> RealizarPedido(int id)
     {
+        // Obtener el empleado desde el token JWT validado
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out int idUsuario) || idUsuario <= 0)
+        {
+            return Unauthorized("No se pudo identificar al empleado.");
+        }
+
         try
         {
             // Iniciar una transacción con aislamiento serializable
@@ -342,9 +373,12 @@ public class PedidosController : ControllerBase
             pedido.Estado = "Realizado";
             pedido.FechaRealizado = DateTime.UtcNow;
             pedido.InventarioDescontado = true;
+            pedido.IdUsuarioPreparacion = idUsuario;
 
             // Guardar todos los cambios
             await _context.SaveChangesAsync();
+
+            await _auditoriaService.CargarResponsablesPedidoAsync(pedido);
 
             // Confirmar la transacción
             await transaccion.CommitAsync();

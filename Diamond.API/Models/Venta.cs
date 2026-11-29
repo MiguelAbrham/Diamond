@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Diamond.API.Models;
@@ -28,4 +27,15 @@ public class Venta
 
     [Column(TypeName = "decimal(10,2)")]
     public decimal Cambio { get; set; }
+
+    // ==========================================
+    // AUDITORÍA DE EMPLEADOS
+    // ==========================================
+
+    // Empleado que registró la venta
+    public int? IdUsuarioVenta { get; set; }
+
+    // Nombre del empleado que registró la venta
+    [NotMapped]
+    public string? NombreUsuarioVenta { get; set; }
 }

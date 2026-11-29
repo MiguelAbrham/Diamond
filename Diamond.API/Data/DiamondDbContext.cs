@@ -1,5 +1,4 @@
-﻿
-using Diamond.API.Models;
+﻿using Diamond.API.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Diamond.API.Data;
@@ -161,5 +160,30 @@ public class DiamondDbContext : DbContext
                 Activo = true
             }
         );
+
+        // ==========================================
+        // CONFIGURACIÓN DE AUDITORÍA DE EMPLEADOS
+        // ==========================================
+
+        // Empleado que registró el pedido
+        modelBuilder.Entity<Pedido>()
+            .HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(p => p.IdUsuarioRegistro)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Empleado que finalizó la preparación
+        modelBuilder.Entity<Pedido>()
+            .HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(p => p.IdUsuarioPreparacion)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Empleado que registró la venta
+        modelBuilder.Entity<Venta>()
+            .HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(v => v.IdUsuarioVenta)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

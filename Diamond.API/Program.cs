@@ -27,6 +27,9 @@ builder.Services.AddScoped<InicializadorUsuarios>();
 // Registrar el validador de tokens
 builder.Services.AddScoped<ValidadorTokenService>();
 
+// Registrar el servicio de auditoría de empleados
+builder.Services.AddScoped<AuditoriaService>();
+
 // Obtener la configuración de MySQL
 var connectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")

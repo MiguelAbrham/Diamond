@@ -140,11 +140,16 @@
                       RowSpacing="8">
 
                     <!-- Fila 0: Titulo -->
-                    <Label Grid.Row="0"
-                           Text="Pedido actual"
-                           FontSize="23"
-                           FontAttributes="Bold"
-                           TextColor="#392820"/>
+                    <VerticalStackLayout Grid.Row="0" Spacing="4">
+                        <Label Text="Pedido actual"
+                               FontSize="23"
+                               FontAttributes="Bold"
+                               TextColor="#392820"/>
+                        <Label x:Name="LblResponsablePedido"
+                               FontSize="13"
+                               TextColor="#79543C"
+                               LineBreakMode="WordWrap"/>
+                    </VerticalStackLayout>
 
                     <!-- Fila 1: Datos del cliente -->
                     <VerticalStackLayout Grid.Row="1"

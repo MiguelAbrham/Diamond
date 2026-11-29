@@ -1,4 +1,3 @@
-
 using Diamond.Models;
 using Diamond.Services;
 using System.Collections.ObjectModel;
@@ -28,6 +27,8 @@ public partial class PedidosPage : ContentPage
 
         ListaPedido.ItemsSource = _pedidoActual;
 
+        MostrarEmpleadoActual();
+
         BtnRegistrarPedido.IsEnabled = false;
         BtnEnviarCocina.IsEnabled = false;
     }
@@ -37,7 +38,32 @@ public partial class PedidosPage : ContentPage
     {
         base.OnAppearing();
 
+        if (!_idPedidoRegistrado.HasValue)
+            MostrarEmpleadoActual();
+
         await CargarProductosAsync();
+    }
+
+    // Mostrar el empleado de la sesión antes de registrar
+    private void MostrarEmpleadoActual()
+    {
+        var nombre = SesionService.UsuarioActual?.NombreCompleto;
+        LblResponsablePedido.Text = SesionService.SesionActiva &&
+            !string.IsNullOrWhiteSpace(nombre)
+            ? $"Atendido por: {nombre}"
+            : "Empleado: sin sesión activa";
+    }
+
+    // Mostrar únicamente el responsable confirmado por la API
+    private void MostrarResponsableRegistrado(Pedido pedido)
+    {
+        string nombre = string.IsNullOrWhiteSpace(pedido.NombreUsuarioRegistro)
+            ? (pedido.IdUsuarioRegistro.HasValue
+                ? $"Empleado #{pedido.IdUsuarioRegistro.Value} (nombre no disponible)"
+                : "Sin registro")
+            : pedido.NombreUsuarioRegistro;
+
+        LblResponsablePedido.Text = $"Registrado por: {nombre}";
     }
 
     // Consultar productos desde la API
@@ -393,6 +419,8 @@ public partial class PedidosPage : ContentPage
             // Guardar el identificador del pedido registrado
             _idPedidoRegistrado = resultado.Pedido.IdPedido;
 
+            MostrarResponsableRegistrado(resultado.Pedido);
+
             // Mostrar el total calculado por la API
             LblTotal.Text = $"${resultado.Pedido.Total:F2}";
 
@@ -404,6 +432,7 @@ public partial class PedidosPage : ContentPage
                 "Pedido registrado",
                 $"Pedido #{_idPedidoRegistrado} guardado correctamente.\n\n" +
                 $"Cliente: {pedido.NombreCliente}\n" +
+                $"{LblResponsablePedido.Text}\n" +
                 $"Total: ${resultado.Pedido.Total:F2}",
                 "Aceptar");
         }
@@ -495,6 +524,8 @@ public partial class PedidosPage : ContentPage
     private void LimpiarPedido()
     {
         _idPedidoRegistrado = null;
+
+        MostrarEmpleadoActual();
 
         _pedidoActual.Clear();
 

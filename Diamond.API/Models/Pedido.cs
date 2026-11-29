@@ -34,4 +34,22 @@ public class Pedido
 
     public bool InventarioDescontado { get; set; }
         = false;
+
+    // ==========================================
+    // AUDITORÍA DE EMPLEADOS
+    // ==========================================
+
+    // Empleado que registró el pedido
+    public int? IdUsuarioRegistro { get; set; }
+
+    // Empleado que finalizó la preparación
+    public int? IdUsuarioPreparacion { get; set; }
+
+    // Nombre del empleado que registró el pedido
+    [NotMapped]
+    public string? NombreUsuarioRegistro { get; set; }
+
+    // Nombre del empleado que preparó el pedido
+    [NotMapped]
+    public string? NombreUsuarioPreparacion { get; set; }
 }

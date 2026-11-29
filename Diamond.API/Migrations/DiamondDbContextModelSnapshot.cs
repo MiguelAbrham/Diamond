@@ -82,6 +82,12 @@ namespace Diamond.API.Migrations
                     b.Property<DateTime?>("FechaRealizado")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("IdUsuarioPreparacion")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IdUsuarioRegistro")
+                        .HasColumnType("int");
+
                     b.Property<bool>("InventarioDescontado")
                         .HasColumnType("tinyint(1)");
 
@@ -101,6 +107,10 @@ namespace Diamond.API.Migrations
                         .HasColumnType("decimal(10,2)");
 
                     b.HasKey("IdPedido");
+
+                    b.HasIndex("IdUsuarioPreparacion");
+
+                    b.HasIndex("IdUsuarioRegistro");
 
                     b.ToTable("Pedidos");
                 });
@@ -341,6 +351,9 @@ namespace Diamond.API.Migrations
                     b.Property<int>("IdPedido")
                         .HasColumnType("int");
 
+                    b.Property<int?>("IdUsuarioVenta")
+                        .HasColumnType("int");
+
                     b.Property<string>("MetodoPago")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -357,7 +370,22 @@ namespace Diamond.API.Migrations
                     b.HasIndex("IdPedido")
                         .IsUnique();
 
+                    b.HasIndex("IdUsuarioVenta");
+
                     b.ToTable("Ventas");
+                });
+
+            modelBuilder.Entity("Diamond.API.Models.Pedido", b =>
+                {
+                    b.HasOne("Diamond.API.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("IdUsuarioPreparacion")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Diamond.API.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("IdUsuarioRegistro")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Diamond.API.Models.PedidoDetalle", b =>
@@ -424,6 +452,11 @@ namespace Diamond.API.Migrations
                         .HasForeignKey("Diamond.API.Models.Venta", "IdPedido")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Diamond.API.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("IdUsuarioVenta")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Diamond.API.Models.Rol", b =>
