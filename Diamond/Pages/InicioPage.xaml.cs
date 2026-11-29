@@ -16,6 +16,7 @@ public partial class InicioPage : ContentPage
         ConfigurarMenu();
     }
 
+    // Configurar menú según los roles del empleado
     private void ConfigurarMenu()
     {
         if (!SesionService.SesionActiva)
@@ -26,7 +27,8 @@ public partial class InicioPage : ContentPage
 
         var usuario = SesionService.UsuarioActual!;
 
-        LblNombreEmpleado.Text = usuario.NombreCompleto;
+        LblNombreEmpleado.Text =
+            usuario.NombreCompleto;
 
         LblRoles.Text =
             "Roles: " + string.Join(", ", usuario.Roles);
@@ -44,17 +46,21 @@ public partial class InicioPage : ContentPage
 
         BtnPedidos.IsVisible =
             SesionService.TieneAlgunRol(
-                "Administrador", "Mesero");
+                "Administrador",
+                "Mesero");
 
         BtnCocina.IsVisible =
             SesionService.TieneAlgunRol(
-                "Administrador", "Cocinero");
+                "Administrador",
+                "Cocinero");
 
         BtnVentas.IsVisible =
             SesionService.TieneAlgunRol(
-                "Administrador", "Cajero");
+                "Administrador",
+                "Cajero");
     }
 
+    // Verificar permisos
     private async Task<bool> VerificarAccesoAsync(
         params string[] roles)
     {
@@ -77,8 +83,10 @@ public partial class InicioPage : ContentPage
         return true;
     }
 
+    // Productos
     private async void BtnProductos_Clicked(
-        object sender, EventArgs e)
+        object? sender,
+        EventArgs e)
     {
         if (!await VerificarAccesoAsync("Administrador"))
             return;
@@ -87,8 +95,10 @@ public partial class InicioPage : ContentPage
             nameof(ProductosPage));
     }
 
+    // Inventario
     private async void BtnInventario_Clicked(
-        object sender, EventArgs e)
+        object? sender,
+        EventArgs e)
     {
         if (!await VerificarAccesoAsync("Administrador"))
             return;
@@ -97,53 +107,70 @@ public partial class InicioPage : ContentPage
             nameof(InventarioPage));
     }
 
+    // Pedidos
     private async void BtnPedidos_Clicked(
-        object sender, EventArgs e)
+        object? sender,
+        EventArgs e)
     {
         if (!await VerificarAccesoAsync(
-            "Administrador", "Mesero"))
+            "Administrador",
+            "Mesero"))
+        {
             return;
+        }
 
         await Shell.Current.GoToAsync(
             nameof(PedidosPage));
     }
 
+    // Cocina
     private async void BtnCocina_Clicked(
-        object sender, EventArgs e)
+        object? sender,
+        EventArgs e)
     {
         if (!await VerificarAccesoAsync(
-            "Administrador", "Cocinero"))
+            "Administrador",
+            "Cocinero"))
+        {
             return;
+        }
 
         await Shell.Current.GoToAsync(
             nameof(CocinaPage));
     }
 
+    // Ventas
     private async void BtnVentas_Clicked(
-        object sender, EventArgs e)
+        object? sender,
+        EventArgs e)
     {
         if (!await VerificarAccesoAsync(
-            "Administrador", "Cajero"))
+            "Administrador",
+            "Cajero"))
+        {
             return;
+        }
 
         await Shell.Current.GoToAsync(
             nameof(VentasPage));
     }
 
+    // Usuarios
     private async void BtnUsuarios_Clicked(
-        object sender, EventArgs e)
+        object? sender,
+        EventArgs e)
     {
         if (!await VerificarAccesoAsync("Administrador"))
             return;
 
-        await DisplayAlertAsync(
-            "Usuarios",
-            "Aquí administraremos los usuarios.",
-            "Aceptar");
+        await Shell.Current.GoToAsync(
+            nameof(UsuariosPage));
     }
 
+    // Reportes
     private async void BtnReportes_Clicked(
-        object sender, EventArgs e)
+        object? sender,
+        EventArgs e)
     {
         if (!await VerificarAccesoAsync("Administrador"))
             return;
@@ -154,8 +181,10 @@ public partial class InicioPage : ContentPage
             "Aceptar");
     }
 
+    // Cerrar sesión
     private async void BtnCerrarSesion_Clicked(
-        object sender, EventArgs e)
+        object? sender,
+        EventArgs e)
     {
         bool confirmar = await DisplayAlertAsync(
             "Cerrar sesión",

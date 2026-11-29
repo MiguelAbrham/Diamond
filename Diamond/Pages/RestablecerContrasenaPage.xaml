@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Diamond.Pages.RestablecerContrasenaPage"
+    Title="Restablecer contraseña"
+    BackgroundColor="#F5F1EB">
+
+    <ScrollView>
+
+        <VerticalStackLayout
+            Padding="20"
+            Spacing="18"
+            MaximumWidthRequest="600">
+
+            <Label
+                Text="Restablecer contraseña"
+                FontSize="28"
+                FontAttributes="Bold"
+                TextColor="#3E2723"/>
+
+            <Label
+                Text="Establece una nueva contraseña para el empleado."
+                FontSize="14"
+                TextColor="#757575"/>
+
+            <!-- Información del empleado -->
+
+            <Border
+                BackgroundColor="White"
+                Stroke="#D7CCC8"
+                Padding="20">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="15"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="8">
+
+                    <Label
+                        Text="Empleado seleccionado"
+                        FontSize="14"
+                        TextColor="#757575"/>
+
+                    <Label
+                        x:Name="LblNombreEmpleado"
+                        FontSize="22"
+                        FontAttributes="Bold"
+                        TextColor="#3E2723"/>
+
+                    <Label
+                        x:Name="LblNombreUsuario"
+                        FontSize="14"
+                        TextColor="#795548"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- Nueva contraseña -->
+
+            <Border
+                BackgroundColor="White"
+                Stroke="#D7CCC8"
+                Padding="20">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="15"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Label
+                        Text="Nueva contraseña"
+                        FontSize="16"
+                        FontAttributes="Bold"
+                        TextColor="#3E2723"/>
+
+                    <Entry
+                        x:Name="TxtNuevaContrasena"
+                        Placeholder="Mínimo 12 caracteres"
+                        IsPassword="True"
+                        MaxLength="128"
+                        TextColor="#3E2723"
+                        PlaceholderColor="#757575"/>
+
+                    <Label
+                        Text="Confirmar contraseña"
+                        FontSize="16"
+                        FontAttributes="Bold"
+                        TextColor="#3E2723"/>
+
+                    <Entry
+                        x:Name="TxtConfirmarContrasena"
+                        Placeholder="Repite la nueva contraseña"
+                        IsPassword="True"
+                        MaxLength="128"
+                        TextColor="#3E2723"
+                        PlaceholderColor="#757575"/>
+
+                    <HorizontalStackLayout Spacing="5">
+
+                        <CheckBox
+                            Color="#795548"
+                            CheckedChanged="MostrarContrasena_CheckedChanged"/>
+
+                        <Label
+                            Text="Mostrar contraseña"
+                            TextColor="#757575"
+                            VerticalOptions="Center"/>
+
+                    </HorizontalStackLayout>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- Advertencia de seguridad -->
+
+            <Border
+                BackgroundColor="#FFF3E0"
+                Stroke="#FFCC80"
+                Padding="15">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="5">
+
+                    <Label
+                        Text="Aviso de seguridad"
+                        FontAttributes="Bold"
+                        TextColor="#E65100"/>
+
+                    <Label
+                        Text="Al cambiar la contraseña, las sesiones anteriores del empleado dejarán de ser válidas. Deberá iniciar sesión nuevamente."
+                        FontSize="14"
+                        TextColor="#795548"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <Label
+                x:Name="LblMensaje"
+                TextColor="#B71C1C"
+                FontSize="14"
+                IsVisible="False"/>
+
+            <ActivityIndicator
+                x:Name="IndicadorCarga"
+                Color="#795548"
+                IsRunning="False"
+                IsVisible="False"/>
+
+            <Button
+                x:Name="BtnGuardar"
+                Text="Restablecer contraseña"
+                BackgroundColor="#795548"
+                TextColor="White"
+                CornerRadius="10"
+                HeightRequest="50"
+                IsEnabled="False"
+                Clicked="BtnGuardar_Clicked"/>
+
+            <Button
+                x:Name="BtnCancelar"
+                Text="Cancelar"
+                BackgroundColor="#D7CCC8"
+                TextColor="#3E2723"
+                CornerRadius="10"
+                HeightRequest="50"
+                Clicked="BtnCancelar_Clicked"/>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

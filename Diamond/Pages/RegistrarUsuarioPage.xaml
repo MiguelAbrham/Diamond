@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:Diamond.Models"
+    x:Class="Diamond.Pages.RegistrarUsuarioPage"
+    Title="Registrar empleado"
+    BackgroundColor="#F5F1EB">
+
+    <ScrollView>
+
+        <VerticalStackLayout
+            Padding="20"
+            Spacing="15"
+            MaximumWidthRequest="650">
+
+            <Label
+                x:Name="LblTitulo"
+                Text="Registrar empleado"
+                FontSize="28"
+                FontAttributes="Bold"
+                TextColor="#3E2723"/>
+
+            <Label
+                x:Name="LblDescripcion"
+                Text="Ingresa los datos del nuevo empleado."
+                FontSize="14"
+                TextColor="#757575"/>
+
+            <Border
+                BackgroundColor="White"
+                Stroke="#D7CCC8"
+                Padding="20">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="15"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Label
+                        Text="Información del empleado"
+                        FontSize="20"
+                        FontAttributes="Bold"
+                        TextColor="#5D4037"/>
+
+                    <Label
+                        Text="Nombre completo *"
+                        TextColor="#3E2723"/>
+
+                    <Entry
+                        x:Name="TxtNombreCompleto"
+                        Placeholder="Nombre y apellidos"
+                        MaxLength="100"
+                        TextColor="#3E2723"
+                        PlaceholderColor="#757575"/>
+
+                    <Label
+                        Text="Nombre de usuario *"
+                        TextColor="#3E2723"/>
+
+                    <Entry
+                        x:Name="TxtNombreUsuario"
+                        Placeholder="Nombre de usuario"
+                        MaxLength="50"
+                        IsSpellCheckEnabled="False"
+                        IsTextPredictionEnabled="False"
+                        TextColor="#3E2723"
+                        PlaceholderColor="#757575"/>
+
+                    <Label
+                        Text="Correo electrónico"
+                        TextColor="#3E2723"/>
+
+                    <Entry
+                        x:Name="TxtCorreo"
+                        Placeholder="correo@ejemplo.com"
+                        Keyboard="Email"
+                        MaxLength="150"
+                        TextColor="#3E2723"
+                        PlaceholderColor="#757575"/>
+
+                    <!-- Contraseña para nuevos usuarios -->
+
+                    <VerticalStackLayout
+                        x:Name="PanelContrasena"
+                        Spacing="10">
+
+                        <Label
+                            Text="Contraseña *"
+                            TextColor="#3E2723"/>
+
+                        <Entry
+                            x:Name="TxtContrasena"
+                            Placeholder="Mínimo 12 caracteres"
+                            IsPassword="True"
+                            MaxLength="128"
+                            TextColor="#3E2723"
+                            PlaceholderColor="#757575"/>
+
+                        <Label
+                            Text="Confirmar contraseña *"
+                            TextColor="#3E2723"/>
+
+                        <Entry
+                            x:Name="TxtConfirmarContrasena"
+                            Placeholder="Repite la contraseña"
+                            IsPassword="True"
+                            MaxLength="128"
+                            TextColor="#3E2723"
+                            PlaceholderColor="#757575"/>
+
+                        <HorizontalStackLayout Spacing="5">
+
+                            <CheckBox
+                                Color="#795548"
+                                CheckedChanged="MostrarContrasena_CheckedChanged"/>
+
+                            <Label
+                                Text="Mostrar contraseña"
+                                TextColor="#757575"
+                                VerticalOptions="Center"/>
+
+                        </HorizontalStackLayout>
+
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- Selección de roles -->
+
+            <Border
+                BackgroundColor="White"
+                Stroke="#D7CCC8"
+                Padding="20">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="15"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Label
+                        Text="Roles y permisos"
+                        FontSize="20"
+                        FontAttributes="Bold"
+                        TextColor="#5D4037"/>
+
+                    <Label
+                        Text="Selecciona uno o varios roles para el empleado."
+                        FontSize="14"
+                        TextColor="#757575"/>
+
+                    <VerticalStackLayout
+                        x:Name="ListaRoles"
+                        Spacing="8">
+
+                        <BindableLayout.ItemTemplate>
+
+                            <DataTemplate x:DataType="models:Rol">
+
+                                <Border
+                                    BackgroundColor="#F5F1EB"
+                                    Stroke="#D7CCC8"
+                                    Padding="10">
+
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10"/>
+                                    </Border.StrokeShape>
+
+                                    <Grid
+                                        ColumnDefinitions="Auto,*"
+                                        ColumnSpacing="10">
+
+                                        <CheckBox
+                                            Color="#795548"
+                                            IsChecked="{Binding Seleccionado, Mode=TwoWay}"
+                                            VerticalOptions="Center"/>
+
+                                        <VerticalStackLayout
+                                            Grid.Column="1"
+                                            Spacing="4">
+
+                                            <Label
+                                                Text="{Binding Nombre}"
+                                                FontSize="16"
+                                                FontAttributes="Bold"
+                                                TextColor="#3E2723"/>
+
+                                            <Label
+                                                Text="{Binding Descripcion}"
+                                                FontSize="12"
+                                                TextColor="#757575"/>
+
+                                        </VerticalStackLayout>
+
+                                    </Grid>
+
+                                </Border>
+
+                            </DataTemplate>
+
+                        </BindableLayout.ItemTemplate>
+
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <Label
+                x:Name="LblMensaje"
+                TextColor="#B71C1C"
+                FontSize="14"
+                IsVisible="False"/>
+
+            <ActivityIndicator
+                x:Name="IndicadorCarga"
+                Color="#795548"
+                IsVisible="False"
+                IsRunning="False"/>
+
+            <Button
+                x:Name="BtnGuardar"
+                Text="Registrar empleado"
+                BackgroundColor="#795548"
+                TextColor="White"
+                HeightRequest="50"
+                CornerRadius="10"
+                IsEnabled="False"
+                Clicked="BtnGuardar_Clicked"/>
+
+            <Button
+                x:Name="BtnCancelar"
+                Text="Cancelar"
+                BackgroundColor="#D7CCC8"
+                TextColor="#3E2723"
+                HeightRequest="50"
+                CornerRadius="10"
+                Clicked="BtnCancelar_Clicked"/>
+
+            <Label
+                Text="* Campos obligatorios"
+                FontSize="12"
+                TextColor="#757575"/>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

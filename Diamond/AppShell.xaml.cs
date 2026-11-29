@@ -19,8 +19,7 @@ namespace Diamond
 
             RegistrarRutas();
 
-            SesionService.SesionFinalizada +=
-                AlFinalizarSesion;
+            SesionService.SesionFinalizada += AlFinalizarSesion;
         }
 
         private static void RegistrarRutas()
@@ -28,6 +27,7 @@ namespace Diamond
             if (_rutasRegistradas)
                 return;
 
+            // Productos
             Routing.RegisterRoute(
                 nameof(ProductosPage),
                 typeof(ProductosPage));
@@ -36,6 +36,7 @@ namespace Diamond
                 nameof(RegistrarProductoPage),
                 typeof(RegistrarProductoPage));
 
+            // Inventario
             Routing.RegisterRoute(
                 nameof(InventarioPage),
                 typeof(InventarioPage));
@@ -44,17 +45,33 @@ namespace Diamond
                 nameof(RegistrarInsumoPage),
                 typeof(RegistrarInsumoPage));
 
+            // Pedidos
             Routing.RegisterRoute(
                 nameof(PedidosPage),
                 typeof(PedidosPage));
 
+            // Cocina
             Routing.RegisterRoute(
                 nameof(CocinaPage),
                 typeof(CocinaPage));
 
+            // Ventas
             Routing.RegisterRoute(
                 nameof(VentasPage),
                 typeof(VentasPage));
+
+            // Administración de usuarios
+            Routing.RegisterRoute(
+                nameof(UsuariosPage),
+                typeof(UsuariosPage));
+
+            Routing.RegisterRoute(
+                nameof(RegistrarUsuarioPage),
+                typeof(RegistrarUsuarioPage));
+
+            Routing.RegisterRoute(
+                nameof(RestablecerContrasenaPage),
+                typeof(RestablecerContrasenaPage));
 
             _rutasRegistradas = true;
         }
@@ -141,7 +158,8 @@ namespace Diamond
                 return;
 
             var toast = Toast.Make(
-                message, textSize: 18);
+                message,
+                textSize: 18);
 
             using var cts =
                 new CancellationTokenSource(
