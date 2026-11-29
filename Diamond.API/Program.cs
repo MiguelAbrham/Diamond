@@ -4,6 +4,8 @@ using Diamond.API.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -93,6 +95,37 @@ builder.Services.AddAuthentication(
 // Registrar la autorización
 builder.Services.AddAuthorization();
 
+// Limitar los intentos de inicio de sesión
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode =
+        StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("LoginPolicy", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection
+                .RemoteIpAddress?.ToString() ?? "desconocida",
+
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new
+            {
+                mensaje = "Demasiados intentos de inicio de sesión. Intenta nuevamente en un minuto."
+            },
+            cancellationToken: cancellationToken);
+    };
+});
+
+
 var app = builder.Build();
 
 // Configuración del entorno de desarrollo
@@ -114,14 +147,17 @@ if (app.Environment.IsDevelopment())
 // Redireccionar las peticiones a HTTPS
 app.UseHttpsRedirection();
 
+app.UseRouting();
+
+// Limitar solicitudes
+app.UseRateLimiter();
+
 // Verificar la identidad del usuario
 app.UseAuthentication();
 
 // Verificar los permisos del usuario
 app.UseAuthorization();
 
-// Habilitar los controladores
 app.MapControllers();
 
-// Iniciar la API
 app.Run();
