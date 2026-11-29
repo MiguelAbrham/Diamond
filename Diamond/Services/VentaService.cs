@@ -10,8 +10,7 @@ public class VentaService
 
     public VentaService()
     {
-        _httpClient = new HttpClient();
-        _httpClient.BaseAddress = new Uri("https://localhost:7032/");
+        _httpClient = ApiService.Cliente;
     }
 
     // Consultar todas las ventas

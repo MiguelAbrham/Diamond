@@ -1,69 +1,166 @@
 <?xml version="1.0" encoding="utf-8" ?>
 
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="Diamond.Pages.InicioPage"
-             Title="Diamond"
-             BackgroundColor="#F5F5F5">
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Diamond.Pages.InicioPage"
+    Title="Diamond"
+    BackgroundColor="#F5F1EB">
 
     <ScrollView>
-        <VerticalStackLayout Padding="25" Spacing="20">
 
-            <Label Text="DIAMOND"
-                   FontSize="36"
-                   FontAttributes="Bold"
-                   TextColor="#5D4037"
-                   HorizontalOptions="Center" />
+        <VerticalStackLayout
+            Padding="25"
+            Spacing="18"
+            MaximumWidthRequest="800">
 
-            <Label Text="Sistema de Administración de Cafetería"
-                   FontSize="16"
-                   TextColor="#757575"
-                   HorizontalOptions="Center" />
+            <Label
+                Text="DIAMOND"
+                FontSize="36"
+                FontAttributes="Bold"
+                TextColor="#5D4037"
+                HorizontalOptions="Center"/>
 
-            <BoxView HeightRequest="2"
-                     Color="#D7CCC8" />
+            <Label
+                Text="Sistema de Administración de Cafetería"
+                FontSize="16"
+                TextColor="#757575"
+                HorizontalTextAlignment="Center"/>
 
-            <Label Text="Menú Principal"
-                   FontSize="24"
-                   FontAttributes="Bold"
-                   TextColor="#3E2723" />
+            <BoxView
+                HeightRequest="2"
+                Color="#D7CCC8"/>
 
-            <Button Text="Productos"
-                    Clicked="BtnProductos_Clicked"
-                    BackgroundColor="#795548"
-                    TextColor="White" />
+            <!-- Información del empleado -->
 
-            <Button Text="Inventario"
-                    Clicked="BtnInventario_Clicked"
-                    BackgroundColor="#795548"
-                    TextColor="White" />
+            <Border
+                BackgroundColor="White"
+                Stroke="#D7CCC8"
+                Padding="18">
 
-            <Button Text="Pedidos"
-                    Clicked="BtnPedidos_Clicked"
-                    BackgroundColor="#795548"
-                    TextColor="White" />
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="15"/>
+                </Border.StrokeShape>
 
-            <Button Text="Cocina"
-                    Clicked="BtnCocina_Clicked"
-                    BackgroundColor="#795548"
-                    TextColor="White" />
+                <VerticalStackLayout Spacing="6">
 
-            <Button Text="Ventas"
-                    Clicked="BtnVentas_Clicked"
-                    BackgroundColor="#795548"
-                    TextColor="White" />
+                    <Label
+                        Text="Bienvenido"
+                        FontSize="14"
+                        TextColor="#757575"/>
 
-            <Button Text="Usuarios"
-                    Clicked="BtnUsuarios_Clicked"
-                    BackgroundColor="#795548"
-                    TextColor="White" />
+                    <Label
+                        x:Name="LblNombreEmpleado"
+                        FontSize="23"
+                        FontAttributes="Bold"
+                        TextColor="#3E2723"/>
 
-            <Button Text="Reportes"
-                    Clicked="BtnReportes_Clicked"
-                    BackgroundColor="#795548"
-                    TextColor="White" />
+                    <Label
+                        x:Name="LblRoles"
+                        FontSize="14"
+                        TextColor="#795548"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <Label
+                Text="Menú Principal"
+                FontSize="24"
+                FontAttributes="Bold"
+                TextColor="#3E2723"/>
+
+            <Button
+                x:Name="BtnProductos"
+                Text="Productos"
+                Clicked="BtnProductos_Clicked"
+                BackgroundColor="#795548"
+                TextColor="White"
+                HeightRequest="50"
+                CornerRadius="10"
+                IsVisible="False"/>
+
+            <Button
+                x:Name="BtnInventario"
+                Text="Inventario"
+                Clicked="BtnInventario_Clicked"
+                BackgroundColor="#795548"
+                TextColor="White"
+                HeightRequest="50"
+                CornerRadius="10"
+                IsVisible="False"/>
+
+            <Button
+                x:Name="BtnPedidos"
+                Text="Pedidos"
+                Clicked="BtnPedidos_Clicked"
+                BackgroundColor="#795548"
+                TextColor="White"
+                HeightRequest="50"
+                CornerRadius="10"
+                IsVisible="False"/>
+
+            <Button
+                x:Name="BtnCocina"
+                Text="Cocina"
+                Clicked="BtnCocina_Clicked"
+                BackgroundColor="#795548"
+                TextColor="White"
+                HeightRequest="50"
+                CornerRadius="10"
+                IsVisible="False"/>
+
+            <Button
+                x:Name="BtnVentas"
+                Text="Ventas"
+                Clicked="BtnVentas_Clicked"
+                BackgroundColor="#795548"
+                TextColor="White"
+                HeightRequest="50"
+                CornerRadius="10"
+                IsVisible="False"/>
+
+            <Button
+                x:Name="BtnUsuarios"
+                Text="Usuarios"
+                Clicked="BtnUsuarios_Clicked"
+                BackgroundColor="#795548"
+                TextColor="White"
+                HeightRequest="50"
+                CornerRadius="10"
+                IsVisible="False"/>
+
+            <Button
+                x:Name="BtnReportes"
+                Text="Reportes"
+                Clicked="BtnReportes_Clicked"
+                BackgroundColor="#795548"
+                TextColor="White"
+                HeightRequest="50"
+                CornerRadius="10"
+                IsVisible="False"/>
+
+            <BoxView
+                HeightRequest="1"
+                Color="#D7CCC8"
+                Margin="0,10,0,0"/>
+
+            <Button
+                Text="Cerrar sesión"
+                Clicked="BtnCerrarSesion_Clicked"
+                BackgroundColor="#B71C1C"
+                TextColor="White"
+                HeightRequest="50"
+                CornerRadius="10"/>
+
+            <Label
+                Text="Diamond © 2026"
+                FontSize="12"
+                TextColor="#757575"
+                HorizontalOptions="Center"/>
 
         </VerticalStackLayout>
+
     </ScrollView>
 
 </ContentPage>

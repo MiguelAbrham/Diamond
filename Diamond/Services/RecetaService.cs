@@ -9,10 +9,7 @@ public class RecetaService
 
     public RecetaService()
     {
-        _httpClient = new HttpClient
-        {
-            BaseAddress = new Uri("https://localhost:7032/")
-        };
+        _httpClient = ApiService.Cliente;
     }
 
     // Consultar la receta de un producto
@@ -34,6 +31,7 @@ public class RecetaService
             .GetFromJsonAsync<RecetaDetalle>(
                 $"api/recetadetalles/{id}");
     }
+
     // Registrar un insumo en la receta de un producto
     public async Task<RecetaDetalle?> RegistrarRecetaDetalleAsync(
         int idProducto,
@@ -61,6 +59,7 @@ public class RecetaService
         return await respuesta.Content
             .ReadFromJsonAsync<RecetaDetalle>();
     }
+
     // Modificar la cantidad de un insumo en la receta
     public async Task ModificarRecetaDetalleAsync(
         int idRecetaDetalle,
@@ -82,6 +81,7 @@ public class RecetaService
             throw new Exception(mensaje);
         }
     }
+
     // Eliminar un insumo de la receta de un producto
     public async Task EliminarRecetaDetalleAsync(
         int idRecetaDetalle)
@@ -96,4 +96,4 @@ public class RecetaService
             throw new Exception(mensaje);
         }
     }
-    }
+}

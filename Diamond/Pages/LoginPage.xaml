@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Diamond.Pages.LoginPage"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="#F5F1EB">
+
+    <ScrollView>
+
+        <VerticalStackLayout
+            Padding="25"
+            Spacing="25"
+            VerticalOptions="Center"
+            HorizontalOptions="Center"
+            MaximumWidthRequest="420">
+
+            <VerticalStackLayout Spacing="5">
+
+                <Label
+                    Text="DIAMOND"
+                    FontSize="42"
+                    FontAttributes="Bold"
+                    TextColor="#493225"
+                    HorizontalTextAlignment="Center"/>
+
+                <Label
+                    Text="Sistema de gestión de cafetería"
+                    FontSize="15"
+                    TextColor="#806B5C"
+                    HorizontalTextAlignment="Center"/>
+
+            </VerticalStackLayout>
+
+            <Border
+                BackgroundColor="White"
+                Stroke="#E5DDD3"
+                StrokeThickness="1"
+                Padding="25">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="20"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="15">
+
+                    <Label
+                        Text="Iniciar sesión"
+                        FontSize="26"
+                        FontAttributes="Bold"
+                        TextColor="#493225"
+                        HorizontalTextAlignment="Center"/>
+
+                    <Label
+                        Text="Ingresa tus credenciales"
+                        FontSize="14"
+                        TextColor="#806B5C"
+                        HorizontalTextAlignment="Center"/>
+
+                    <Label
+                        Text="Usuario"
+                        FontAttributes="Bold"
+                        TextColor="#493225"/>
+
+                    <Entry
+                        x:Name="TxtUsuario"
+                        Placeholder="Nombre de usuario"
+                        TextColor="#333333"
+                        PlaceholderColor="#999999"
+                        BackgroundColor="#F5F1EB"
+                        IsSpellCheckEnabled="False"
+                        IsTextPredictionEnabled="False"/>
+
+                    <Label
+                        Text="Contraseña"
+                        FontAttributes="Bold"
+                        TextColor="#493225"/>
+
+                    <Entry
+                        x:Name="TxtContrasena"
+                        Placeholder="Contraseña"
+                        IsPassword="True"
+                        TextColor="#333333"
+                        PlaceholderColor="#999999"
+                        BackgroundColor="#F5F1EB"/>
+
+                    <HorizontalStackLayout Spacing="5">
+
+                        <CheckBox
+                            CheckedChanged="MostrarContrasena"
+                            Color="#795548"/>
+
+                        <Label
+                            Text="Mostrar contraseña"
+                            TextColor="#493225"
+                            VerticalOptions="Center"/>
+
+                    </HorizontalStackLayout>
+
+                    <Label
+                        x:Name="LblMensaje"
+                        TextColor="#C62828"
+                        FontSize="13"
+                        IsVisible="False"/>
+
+                    <Button
+                        x:Name="BtnIniciarSesion"
+                        Text="Iniciar sesión"
+                        BackgroundColor="#795548"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        HeightRequest="50"
+                        CornerRadius="12"
+                        Clicked="IniciarSesion"/>
+
+                    <ActivityIndicator
+                        x:Name="IndicadorCarga"
+                        Color="#795548"
+                        IsRunning="False"
+                        IsVisible="False"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <Label
+                Text="Diamond © 2026"
+                FontSize="12"
+                TextColor="#806B5C"
+                HorizontalTextAlignment="Center"/>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

@@ -9,10 +9,7 @@ public class PedidoService
 
     public PedidoService()
     {
-        _httpClient = new HttpClient();
-
-        _httpClient.BaseAddress =
-            new Uri("https://localhost:7032/");
+        _httpClient = ApiService.Cliente;
     }
 
     // Consultar todos los pedidos

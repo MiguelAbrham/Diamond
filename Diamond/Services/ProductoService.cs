@@ -9,10 +9,7 @@ public class ProductoService
 
     public ProductoService()
     {
-        _httpClient = new HttpClient();
-
-        _httpClient.BaseAddress =
-            new Uri("https://localhost:7032/");
+        _httpClient = ApiService.Cliente;
     }
 
     // Consultar todos los productos activos

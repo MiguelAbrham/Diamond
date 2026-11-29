@@ -1,3 +1,5 @@
+using Diamond.Services;
+
 namespace Diamond.Pages;
 
 public partial class InicioPage : ContentPage
@@ -7,40 +9,163 @@ public partial class InicioPage : ContentPage
         InitializeComponent();
     }
 
-    private async void BtnProductos_Clicked(object sender, EventArgs e)
+    protected override void OnAppearing()
     {
-        await Shell.Current.GoToAsync(nameof(ProductosPage));
+        base.OnAppearing();
+
+        ConfigurarMenu();
     }
 
-    private async void BtnInventario_Clicked(object sender, EventArgs e)
+    private void ConfigurarMenu()
     {
-        await Shell.Current.GoToAsync(nameof(InventarioPage));
+        if (!SesionService.SesionActiva)
+        {
+            SesionService.CerrarSesion();
+            return;
+        }
+
+        var usuario = SesionService.UsuarioActual!;
+
+        LblNombreEmpleado.Text = usuario.NombreCompleto;
+
+        LblRoles.Text =
+            "Roles: " + string.Join(", ", usuario.Roles);
+
+        bool esAdministrador =
+            SesionService.TieneRol("Administrador");
+
+        BtnProductos.IsVisible = esAdministrador;
+
+        BtnInventario.IsVisible = esAdministrador;
+
+        BtnUsuarios.IsVisible = esAdministrador;
+
+        BtnReportes.IsVisible = esAdministrador;
+
+        BtnPedidos.IsVisible =
+            SesionService.TieneAlgunRol(
+                "Administrador", "Mesero");
+
+        BtnCocina.IsVisible =
+            SesionService.TieneAlgunRol(
+                "Administrador", "Cocinero");
+
+        BtnVentas.IsVisible =
+            SesionService.TieneAlgunRol(
+                "Administrador", "Cajero");
     }
 
-    private async void BtnPedidos_Clicked(object sender, EventArgs e)
+    private async Task<bool> VerificarAccesoAsync(
+        params string[] roles)
     {
-        await Shell.Current.GoToAsync(nameof(PedidosPage));
+        if (!SesionService.SesionActiva)
+        {
+            SesionService.CerrarSesion();
+            return false;
+        }
+
+        if (!SesionService.TieneAlgunRol(roles))
+        {
+            await DisplayAlertAsync(
+                "Acceso denegado",
+                "No tienes permisos para acceder a este módulo.",
+                "Aceptar");
+
+            return false;
+        }
+
+        return true;
     }
 
-    private async void BtnCocina_Clicked(object sender, EventArgs e)
+    private async void BtnProductos_Clicked(
+        object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(CocinaPage));
+        if (!await VerificarAccesoAsync("Administrador"))
+            return;
+
+        await Shell.Current.GoToAsync(
+            nameof(ProductosPage));
     }
 
-    private async void BtnVentas_Clicked(object sender, EventArgs e)
+    private async void BtnInventario_Clicked(
+        object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(VentasPage));
+        if (!await VerificarAccesoAsync("Administrador"))
+            return;
+
+        await Shell.Current.GoToAsync(
+            nameof(InventarioPage));
     }
 
-    private async void BtnUsuarios_Clicked(object sender, EventArgs e)
+    private async void BtnPedidos_Clicked(
+        object sender, EventArgs e)
     {
-        await DisplayAlertAsync("Usuarios",
-            "Aquí administraremos los usuarios.", "Aceptar");
+        if (!await VerificarAccesoAsync(
+            "Administrador", "Mesero"))
+            return;
+
+        await Shell.Current.GoToAsync(
+            nameof(PedidosPage));
     }
 
-    private async void BtnReportes_Clicked(object sender, EventArgs e)
+    private async void BtnCocina_Clicked(
+        object sender, EventArgs e)
     {
-        await DisplayAlertAsync("Reportes",
-            "Aquí consultaremos los reportes.", "Aceptar");
+        if (!await VerificarAccesoAsync(
+            "Administrador", "Cocinero"))
+            return;
+
+        await Shell.Current.GoToAsync(
+            nameof(CocinaPage));
+    }
+
+    private async void BtnVentas_Clicked(
+        object sender, EventArgs e)
+    {
+        if (!await VerificarAccesoAsync(
+            "Administrador", "Cajero"))
+            return;
+
+        await Shell.Current.GoToAsync(
+            nameof(VentasPage));
+    }
+
+    private async void BtnUsuarios_Clicked(
+        object sender, EventArgs e)
+    {
+        if (!await VerificarAccesoAsync("Administrador"))
+            return;
+
+        await DisplayAlertAsync(
+            "Usuarios",
+            "Aquí administraremos los usuarios.",
+            "Aceptar");
+    }
+
+    private async void BtnReportes_Clicked(
+        object sender, EventArgs e)
+    {
+        if (!await VerificarAccesoAsync("Administrador"))
+            return;
+
+        await DisplayAlertAsync(
+            "Reportes",
+            "Aquí consultaremos los reportes.",
+            "Aceptar");
+    }
+
+    private async void BtnCerrarSesion_Clicked(
+        object sender, EventArgs e)
+    {
+        bool confirmar = await DisplayAlertAsync(
+            "Cerrar sesión",
+            "¿Estás seguro de que deseas cerrar sesión?",
+            "Sí",
+            "Cancelar");
+
+        if (!confirmar)
+            return;
+
+        SesionService.CerrarSesion();
     }
 }

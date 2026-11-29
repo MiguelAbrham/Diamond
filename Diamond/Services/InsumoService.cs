@@ -9,10 +9,7 @@ public class InsumoService
 
     public InsumoService()
     {
-        _httpClient = new HttpClient();
-
-        _httpClient.BaseAddress =
-            new Uri("https://localhost:7032/");
+        _httpClient = ApiService.Cliente;
     }
 
     // Consultar todos los insumos activos
@@ -65,6 +62,7 @@ public class InsumoService
 
         return respuesta.IsSuccessStatusCode;
     }
+
     // Registrar entrada de un insumo
     public async Task<bool> RegistrarEntradaAsync(
         int id, decimal cantidad)

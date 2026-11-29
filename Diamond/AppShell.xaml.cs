@@ -2,14 +2,31 @@
 using CommunityToolkit.Maui.Core;
 using Font = Microsoft.Maui.Font;
 using Diamond.Pages;
+using Diamond.Services;
+using Microsoft.Maui.ApplicationModel;
 
 namespace Diamond
 {
     public partial class AppShell : Shell
     {
+        private static bool _rutasRegistradas;
+
+        private bool _cerrandoSesion;
+
         public AppShell()
         {
             InitializeComponent();
+
+            RegistrarRutas();
+
+            SesionService.SesionFinalizada +=
+                AlFinalizarSesion;
+        }
+
+        private static void RegistrarRutas()
+        {
+            if (_rutasRegistradas)
+                return;
 
             Routing.RegisterRoute(
                 nameof(ProductosPage),
@@ -38,11 +55,65 @@ namespace Diamond
             Routing.RegisterRoute(
                 nameof(VentasPage),
                 typeof(VentasPage));
+
+            _rutasRegistradas = true;
         }
 
-        public static async Task DisplaySnackbarAsync(string message)
+        protected override void OnAppearing()
         {
-            CancellationTokenSource cancellationTokenSource =
+            base.OnAppearing();
+
+            if (!SesionService.SesionActiva)
+            {
+                SesionService.CerrarSesion();
+            }
+        }
+
+        protected override void OnNavigating(
+            ShellNavigatingEventArgs args)
+        {
+            base.OnNavigating(args);
+
+            if (!SesionService.SesionActiva)
+            {
+                if (args.CanCancel)
+                {
+                    args.Cancel();
+                }
+
+                SesionService.CerrarSesion();
+            }
+        }
+
+        private void AlFinalizarSesion()
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (_cerrandoSesion)
+                    return;
+
+                if (SesionService.SesionActiva)
+                    return;
+
+                _cerrandoSesion = true;
+
+                SesionService.SesionFinalizada -=
+                    AlFinalizarSesion;
+
+                var ventana = Window;
+
+                if (ventana != null &&
+                    ReferenceEquals(ventana.Page, this))
+                {
+                    ventana.Page = new LoginPage();
+                }
+            });
+        }
+
+        public static async Task DisplaySnackbarAsync(
+            string message)
+        {
+            using var cancellationTokenSource =
                 new CancellationTokenSource();
 
             var snackbarOptions = new SnackbarOptions
@@ -59,29 +130,35 @@ namespace Diamond
                 message,
                 visualOptions: snackbarOptions);
 
-            await snackbar.Show(cancellationTokenSource.Token);
+            await snackbar.Show(
+                cancellationTokenSource.Token);
         }
 
-        public static async Task DisplayToastAsync(string message)
+        public static async Task DisplayToastAsync(
+            string message)
         {
-            // Toast is currently not working in MCT on Windows
             if (OperatingSystem.IsWindows())
                 return;
 
-            var toast = Toast.Make(message, textSize: 18);
+            var toast = Toast.Make(
+                message, textSize: 18);
 
-            var cts = new CancellationTokenSource(
-                TimeSpan.FromSeconds(5));
+            using var cts =
+                new CancellationTokenSource(
+                    TimeSpan.FromSeconds(5));
 
             await toast.Show(cts.Token);
         }
 
         private void SfSegmentedControl_SelectionChanged(
             object? sender,
-            Syncfusion.Maui.Toolkit.SegmentedControl.SelectionChangedEventArgs e)
+            Syncfusion.Maui.Toolkit.SegmentedControl
+                .SelectionChangedEventArgs e)
         {
             Application.Current!.UserAppTheme =
-                e.NewIndex == 0 ? AppTheme.Light : AppTheme.Dark;
+                e.NewIndex == 0
+                    ? AppTheme.Light
+                    : AppTheme.Dark;
         }
     }
 }

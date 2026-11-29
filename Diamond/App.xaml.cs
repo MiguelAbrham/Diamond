@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Diamond.Pages;
 
 namespace Diamond
 {
@@ -9,9 +9,10 @@ namespace Diamond
             InitializeComponent();
         }
 
-        protected override Window CreateWindow(IActivationState? activationState)
+        protected override Window CreateWindow(
+            IActivationState? activationState)
         {
-            return new Window(new AppShell());
+            return new Window(new LoginPage());
         }
     }
 }
