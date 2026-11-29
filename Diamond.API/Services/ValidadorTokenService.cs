@@ -1,5 +1,4 @@
-﻿
-using Diamond.API.Data;
+﻿using Diamond.API.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -37,6 +36,17 @@ public class ValidadorTokenService
             return;
         }
 
+        // Obtener la versión de seguridad del token
+        var versionClaim = principal
+            .FindFirst("VersionSeguridad")?.Value;
+
+        if (!int.TryParse(versionClaim, out int versionToken) ||
+            versionToken <= 0)
+        {
+            context.Fail("La versión de seguridad no es válida.");
+            return;
+        }
+
         // Consultar el usuario y sus roles actuales
         var usuario = await _context.Usuarios
             .AsNoTracking()
@@ -50,6 +60,16 @@ public class ValidadorTokenService
         if (usuario == null || !usuario.Activo)
         {
             context.Fail("La cuenta no está disponible.");
+            return;
+        }
+
+        // Comparar la versión de seguridad
+        if (usuario.VersionSeguridad != versionToken)
+        {
+            context.Fail(
+                "La sesión ha sido revocada. " +
+                "Inicia sesión nuevamente.");
+
             return;
         }
 

@@ -297,6 +297,10 @@ namespace Diamond.API.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
 
+                    b.Property<int>("VersionSeguridad")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
                     b.HasKey("IdUsuario");
 
                     b.HasIndex("NombreUsuario")

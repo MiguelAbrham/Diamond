@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Diamond.API.Models
 {
@@ -27,6 +26,9 @@ namespace Diamond.API.Models
         public bool Activo { get; set; } = true;
 
         public DateTime FechaRegistro { get; set; } = DateTime.UtcNow;
+
+        [ConcurrencyCheck]
+        public int VersionSeguridad { get; set; } = 1;
 
         public ICollection<UsuarioRol> UsuarioRoles { get; set; }
             = new List<UsuarioRol>();

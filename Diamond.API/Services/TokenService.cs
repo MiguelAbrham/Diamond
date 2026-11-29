@@ -1,5 +1,4 @@
-﻿
-using Diamond.API.Models;
+﻿using Diamond.API.Models;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -64,6 +63,10 @@ public class TokenService
             new Claim(
                 "NombreCompleto",
                 usuario.NombreCompleto),
+
+            new Claim(
+                "VersionSeguridad",
+                usuario.VersionSeguridad.ToString()),
 
             new Claim(
                 JwtRegisteredClaimNames.Jti,
