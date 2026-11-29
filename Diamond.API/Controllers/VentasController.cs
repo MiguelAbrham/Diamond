@@ -2,6 +2,7 @@
 using Diamond.API.Data;
 using Diamond.API.Models;
 using Diamond.API.DTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
@@ -11,6 +12,7 @@ namespace Diamond.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize(Policy = "GestionVentas")]
 public class VentasController : ControllerBase
 {
     private readonly DiamondDbContext _context;

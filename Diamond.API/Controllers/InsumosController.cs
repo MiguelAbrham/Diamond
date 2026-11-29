@@ -1,5 +1,7 @@
-﻿using Diamond.API.Data;
+﻿
+using Diamond.API.Data;
 using Diamond.API.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +9,7 @@ namespace Diamond.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize(Policy = "SoloAdministrador")]
 public class InsumosController : ControllerBase
 {
     private readonly DiamondDbContext _context;
@@ -16,58 +19,110 @@ public class InsumosController : ControllerBase
         _context = context;
     }
 
-    // Consultar todos los insumos activos
+    // ==========================================
+    // CONSULTAR TODOS LOS INSUMOS ACTIVOS
+    // ==========================================
+
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Insumo>>> ObtenerInsumos()
+    public async Task<ActionResult<IEnumerable<Insumo>>>
+        ObtenerInsumos()
     {
-        return await _context.Insumos
+        var insumos = await _context.Insumos
+            .AsNoTracking()
             .Where(i => i.Activo)
             .OrderBy(i => i.Nombre)
             .ToListAsync();
+
+        return Ok(insumos);
     }
 
-    // Consultar un insumo por su ID
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Insumo>> ObtenerInsumo(int id)
-    {
-        var insumo = await _context.Insumos.FindAsync(id);
+    // ==========================================
+    // CONSULTAR INSUMO POR ID
+    // ==========================================
 
-        if (insumo == null || !insumo.Activo)
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Insumo>>
+        ObtenerInsumo(int id)
+    {
+        var insumo = await _context.Insumos
+            .AsNoTracking()
+            .FirstOrDefaultAsync(i =>
+                i.IdInsumo == id && i.Activo);
+
+        if (insumo == null)
         {
-            return NotFound("El insumo no existe o está desactivado.");
+            return NotFound(new
+            {
+                mensaje = "Insumo no encontrado."
+            });
         }
 
         return Ok(insumo);
     }
 
-    // Registrar un nuevo insumo
+    // ==========================================
+    // REGISTRAR INSUMO
+    // ==========================================
+
     [HttpPost]
-    public async Task<ActionResult<Insumo>> RegistrarInsumo(Insumo insumo)
+    public async Task<ActionResult<Insumo>>
+        RegistrarInsumo(Insumo insumo)
     {
         if (string.IsNullOrWhiteSpace(insumo.Nombre))
         {
-            return BadRequest("El nombre es obligatorio.");
+            return BadRequest(new
+            {
+                mensaje = "El nombre es obligatorio."
+            });
         }
 
         if (string.IsNullOrWhiteSpace(insumo.UnidadMedida))
         {
-            return BadRequest("La unidad de medida es obligatoria.");
+            return BadRequest(new
+            {
+                mensaje = "La unidad de medida es obligatoria."
+            });
         }
 
-        if (insumo.Existencia < 0 || insumo.StockMinimo < 0)
+        if (insumo.Existencia < 0 ||
+            insumo.Existencia > 999999999.999m)
         {
-            return BadRequest("Las cantidades no pueden ser negativas.");
+            return BadRequest(new
+            {
+                mensaje = "La existencia no es válida."
+            });
+        }
+
+        if (insumo.StockMinimo < 0 ||
+            insumo.StockMinimo > 999999999.999m)
+        {
+            return BadRequest(new
+            {
+                mensaje = "El stock mínimo no es válido."
+            });
         }
 
         insumo.Nombre = insumo.Nombre.Trim();
-        insumo.UnidadMedida = insumo.UnidadMedida.Trim();
 
-        bool existe = await _context.Insumos
-            .AnyAsync(i => i.Nombre == insumo.Nombre);
+        insumo.Descripcion =
+            insumo.Descripcion?.Trim() ?? string.Empty;
+
+        insumo.UnidadMedida =
+            insumo.UnidadMedida.Trim();
+
+        // Verificar que no exista un insumo activo
+        // con el mismo nombre
+        var existe = await _context.Insumos
+            .AnyAsync(i =>
+                i.Nombre == insumo.Nombre &&
+                i.Activo);
 
         if (existe)
         {
-            return BadRequest("Ya existe un insumo con ese nombre.");
+            return Conflict(new
+            {
+                mensaje = "Ya existe un insumo con ese nombre."
+            });
         }
 
         insumo.IdInsumo = 0;
@@ -83,107 +138,148 @@ public class InsumosController : ControllerBase
             insumo);
     }
 
-    // Modificar un insumo existente
-    [HttpPut("{id}")]
-    public async Task<IActionResult> ModificarInsumo(
-        int id, Insumo insumo)
-    {
-        var insumoExistente = await _context.Insumos.FindAsync(id);
+    // ==========================================
+    // MODIFICAR INSUMO
+    // ==========================================
 
-        if (insumoExistente == null || !insumoExistente.Activo)
+    [HttpPut("{id}")]
+    public async Task<IActionResult>
+        ModificarInsumo(int id, Insumo insumo)
+    {
+        var insumoActual = await _context.Insumos
+            .FirstOrDefaultAsync(i =>
+                i.IdInsumo == id && i.Activo);
+
+        if (insumoActual == null)
         {
-            return NotFound("El insumo no existe o está desactivado.");
+            return NotFound(new
+            {
+                mensaje = "Insumo no encontrado."
+            });
         }
 
         if (string.IsNullOrWhiteSpace(insumo.Nombre))
         {
-            return BadRequest("El nombre es obligatorio.");
+            return BadRequest(new
+            {
+                mensaje = "El nombre es obligatorio."
+            });
         }
 
         if (string.IsNullOrWhiteSpace(insumo.UnidadMedida))
         {
-            return BadRequest("La unidad de medida es obligatoria.");
+            return BadRequest(new
+            {
+                mensaje = "La unidad de medida es obligatoria."
+            });
         }
 
-        if (insumo.StockMinimo < 0)
+        if (insumo.Existencia < 0 ||
+            insumo.Existencia > 999999999.999m)
         {
-            return BadRequest("El stock mínimo no puede ser negativo.");
+            return BadRequest(new
+            {
+                mensaje = "La existencia no es válida."
+            });
         }
 
-        string nombre = insumo.Nombre.Trim();
+        if (insumo.StockMinimo < 0 ||
+            insumo.StockMinimo > 999999999.999m)
+        {
+            return BadRequest(new
+            {
+                mensaje = "El stock mínimo no es válido."
+            });
+        }
 
-        bool existe = await _context.Insumos.AnyAsync(i =>
-            i.Nombre == nombre && i.IdInsumo != id);
+        var nombre = insumo.Nombre.Trim();
+
+        var unidadMedida =
+            insumo.UnidadMedida.Trim();
+
+        // Evitar cambios en la unidad de medida
+        // para no afectar las cantidades de las recetas
+        if (!string.Equals(
+            insumoActual.UnidadMedida,
+            unidadMedida,
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new
+            {
+                mensaje = "No se puede modificar la unidad de medida del insumo."
+            });
+        }
+
+        // Verificar nombres duplicados
+        var existe = await _context.Insumos
+            .AnyAsync(i =>
+                i.Nombre == nombre &&
+                i.IdInsumo != id &&
+                i.Activo);
 
         if (existe)
         {
-            return BadRequest("Ya existe otro insumo con ese nombre.");
+            return Conflict(new
+            {
+                mensaje = "Ya existe otro insumo con ese nombre."
+            });
         }
 
-        // Evitar cambios de unidad que afecten el inventario
-        if (insumoExistente.UnidadMedida != insumo.UnidadMedida.Trim())
-        {
-            return BadRequest("No se permite cambiar la unidad de medida.");
-        }
+        insumoActual.Nombre = nombre;
 
-        insumoExistente.Nombre = nombre;
-        insumoExistente.Descripcion = insumo.Descripcion;
-        insumoExistente.StockMinimo = insumo.StockMinimo;
+        insumoActual.Descripcion =
+            insumo.Descripcion?.Trim() ?? string.Empty;
+
+        insumoActual.Existencia =
+            insumo.Existencia;
+
+        insumoActual.StockMinimo =
+            insumo.StockMinimo;
 
         await _context.SaveChangesAsync();
 
         return NoContent();
     }
 
-    // Desactivar un insumo
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DesactivarInsumo(int id)
-    {
-        var insumo = await _context.Insumos.FindAsync(id);
+    // ==========================================
+    // DESACTIVAR INSUMO
+    // ==========================================
 
-        if (insumo == null || !insumo.Activo)
+    [HttpDelete("{id}")]
+    public async Task<IActionResult>
+        DesactivarInsumo(int id)
+    {
+        var insumo = await _context.Insumos
+            .FirstOrDefaultAsync(i =>
+                i.IdInsumo == id && i.Activo);
+
+        if (insumo == null)
         {
-            return NotFound("El insumo no existe o está desactivado.");
+            return NotFound(new
+            {
+                mensaje = "Insumo no encontrado."
+            });
         }
 
-        bool tieneRecetas = await _context.RecetaDetalles
-            .AnyAsync(r => r.IdInsumo == id && r.Producto.Activo);
+        // Verificar si el insumo está asociado
+        // a alguna receta de un producto activo
+        var tieneRecetas = await _context.RecetaDetalles
+            .AnyAsync(r =>
+                r.IdInsumo == id &&
+                r.Producto.Activo);
 
         if (tieneRecetas)
         {
-            return BadRequest(
-                "No se puede desactivar porque pertenece a una receta de un producto activo.");
+            return Conflict(new
+            {
+                mensaje = "No se puede desactivar el insumo porque está asociado a recetas de productos activos."
+            });
         }
 
+        // Desactivación lógica
         insumo.Activo = false;
 
         await _context.SaveChangesAsync();
-
-        return NoContent();
-    }
-    // Registrar entrada de insumos
-    [HttpPatch("{id}/entrada")]
-    public async Task<IActionResult> RegistrarEntrada(
-        int id, [FromBody] decimal cantidad)
-    {
-        if (cantidad <= 0)
-        {
-            return BadRequest(
-                "La cantidad debe ser mayor que cero.");
-        }
-
-        int filasAfectadas = await _context.Insumos
-            .Where(i => i.IdInsumo == id && i.Activo)
-            .ExecuteUpdateAsync(setters => setters
-                .SetProperty(
-                    i => i.Existencia,
-                    i => i.Existencia + cantidad));
-
-        if (filasAfectadas == 0)
-        {
-            return NotFound(
-                "El insumo no existe o está desactivado.");
-        }
 
         return NoContent();
     }

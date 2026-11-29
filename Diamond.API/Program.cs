@@ -24,6 +24,9 @@ builder.Services.AddScoped<TokenService>();
 // Registrar el inicializador de usuarios
 builder.Services.AddScoped<InicializadorUsuarios>();
 
+// Registrar el validador de tokens
+builder.Services.AddScoped<ValidadorTokenService>();
+
 // Obtener la configuración de MySQL
 var connectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")
@@ -90,12 +93,66 @@ builder.Services.AddAuthentication(
 
                 ClockSkew = TimeSpan.Zero
             };
+
+        // Validar el usuario y sus roles actuales
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var validador = context.HttpContext
+                    .RequestServices
+                    .GetRequiredService<ValidadorTokenService>();
+
+                await validador.ValidarAsync(context);
+            }
+        };
     });
 
-// Registrar la autorización
-builder.Services.AddAuthorization();
 
-// Limitar los intentos de inicio de sesión
+// ==========================================
+// POLÍTICAS DE AUTORIZACIÓN
+// ==========================================
+
+builder.Services.AddAuthorization(options =>
+{
+    // Acceso exclusivo del administrador
+    options.AddPolicy("SoloAdministrador", policy =>
+        policy.RequireRole("Administrador"));
+
+    // Acceso al módulo de pedidos
+    options.AddPolicy("GestionPedidos", policy =>
+        policy.RequireRole("Administrador", "Mesero"));
+
+    // Acceso al módulo de cocina
+    options.AddPolicy("GestionCocina", policy =>
+        policy.RequireRole("Administrador", "Cocinero"));
+
+    // Acceso al módulo de ventas
+    options.AddPolicy("GestionVentas", policy =>
+        policy.RequireRole("Administrador", "Cajero"));
+
+    // Consulta de productos
+    options.AddPolicy("ConsultarProductos", policy =>
+        policy.RequireRole(
+            "Administrador",
+            "Mesero",
+            "Cocinero",
+            "Cajero"));
+
+    // Consulta de pedidos
+    options.AddPolicy("ConsultarPedidos", policy =>
+        policy.RequireRole(
+            "Administrador",
+            "Mesero",
+            "Cocinero",
+            "Cajero"));
+});
+
+
+// ==========================================
+// LIMITACIÓN DE INTENTOS DE INICIO DE SESIÓN
+// ==========================================
+
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode =
@@ -125,7 +182,6 @@ builder.Services.AddRateLimiter(options =>
     };
 });
 
-
 var app = builder.Build();
 
 // Configuración del entorno de desarrollo
@@ -134,7 +190,6 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 
     // Crear el administrador inicial
-    // únicamente en el entorno de desarrollo
     using (var scope = app.Services.CreateScope())
     {
         var inicializador = scope.ServiceProvider
@@ -147,6 +202,7 @@ if (app.Environment.IsDevelopment())
 // Redireccionar las peticiones a HTTPS
 app.UseHttpsRedirection();
 
+// Habilitar el enrutamiento
 app.UseRouting();
 
 // Limitar solicitudes
@@ -158,6 +214,8 @@ app.UseAuthentication();
 // Verificar los permisos del usuario
 app.UseAuthorization();
 
+// Habilitar los controladores
 app.MapControllers();
 
+// Iniciar la API
 app.Run();

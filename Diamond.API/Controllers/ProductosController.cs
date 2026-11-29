@@ -1,5 +1,7 @@
-﻿using Diamond.API.Data;
+﻿
+using Diamond.API.Data;
 using Diamond.API.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +9,7 @@ namespace Diamond.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class ProductosController : ControllerBase
 {
     private readonly DiamondDbContext _context;
@@ -16,99 +19,239 @@ public class ProductosController : ControllerBase
         _context = context;
     }
 
-    // Obtener todos los productos activos
+    // ==========================================
+    // CONSULTAR TODOS LOS PRODUCTOS ACTIVOS
+    // ==========================================
+
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Producto>>> ObtenerProductos()
+    [Authorize(Policy = "ConsultarProductos")]
+    public async Task<ActionResult<IEnumerable<Producto>>>
+        ObtenerProductos()
     {
         var productos = await _context.Productos
+            .AsNoTracking()
             .Where(p => p.Activo)
+            .OrderBy(p => p.Nombre)
             .ToListAsync();
 
         return Ok(productos);
     }
-    // Registrar un nuevo producto
-    [HttpPost]
-    public async Task<ActionResult<Producto>> RegistrarProducto(Producto producto)
+
+    // ==========================================
+    // CONSULTAR PRODUCTO POR ID
+    // ==========================================
+
+    [HttpGet("{id}")]
+    [Authorize(Policy = "ConsultarProductos")]
+    public async Task<ActionResult<Producto>>
+        ObtenerProducto(int id)
     {
-        if (producto.Precio <= 0)
+        var producto = await _context.Productos
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p =>
+                p.IdProducto == id && p.Activo);
+
+        if (producto == null)
         {
-            return BadRequest("El precio debe ser mayor a cero.");
+            return NotFound(new
+            {
+                mensaje = "Producto no encontrado."
+            });
+        }
+
+        return Ok(producto);
+    }
+
+    // ==========================================
+    // REGISTRAR PRODUCTO
+    // ==========================================
+
+    [HttpPost]
+    [Authorize(Policy = "SoloAdministrador")]
+    public async Task<ActionResult<Producto>>
+        RegistrarProducto(Producto producto)
+    {
+        if (string.IsNullOrWhiteSpace(producto.Nombre))
+        {
+            return BadRequest(new
+            {
+                mensaje = "El nombre es obligatorio."
+            });
+        }
+
+        if (string.IsNullOrWhiteSpace(producto.Categoria))
+        {
+            return BadRequest(new
+            {
+                mensaje = "La categoría es obligatoria."
+            });
+        }
+
+        if (producto.Precio <= 0 ||
+            producto.Precio > 99999999.99m)
+        {
+            return BadRequest(new
+            {
+                mensaje = "El precio no es válido."
+            });
+        }
+
+        producto.Nombre =
+            producto.Nombre.Trim();
+
+        producto.Categoria =
+            producto.Categoria.Trim();
+
+        producto.Descripcion =
+            producto.Descripcion?.Trim() ?? string.Empty;
+
+        producto.ImagenUrl =
+            producto.ImagenUrl?.Trim();
+
+        producto.ModoPreparacion =
+            producto.ModoPreparacion?.Trim();
+
+        // Verificar que no exista un producto activo
+        // con el mismo nombre
+        var existe = await _context.Productos
+            .AnyAsync(p =>
+                p.Nombre == producto.Nombre &&
+                p.Activo);
+
+        if (existe)
+        {
+            return Conflict(new
+            {
+                mensaje = "Ya existe un producto con ese nombre."
+            });
         }
 
         producto.IdProducto = 0;
         producto.Activo = true;
-        producto.ModoPreparacion = producto.ModoPreparacion?.Trim();
 
         _context.Productos.Add(producto);
 
         await _context.SaveChangesAsync();
 
-        return StatusCode(201, producto);
+        return CreatedAtAction(
+            nameof(ObtenerProducto),
+            new { id = producto.IdProducto },
+            producto);
     }
-    // Consultar un producto por su ID
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Producto>> ObtenerProductoPorId(int id)
-    {
-        var producto = await _context.Productos
-            .FirstOrDefaultAsync(p => p.IdProducto == id && p.Activo);
 
-        if (producto == null)
-        {
-            return NotFound("El producto no existe o está desactivado.");
-        }
+    // ==========================================
+    // MODIFICAR PRODUCTO
+    // ==========================================
 
-        return Ok(producto);
-    }
-    // Modificar un producto
     [HttpPut("{id}")]
-    public async Task<ActionResult<Producto>> ModificarProducto(
-        int id, Producto producto)
+    [Authorize(Policy = "SoloAdministrador")]
+    public async Task<IActionResult>
+        ModificarProducto(int id, Producto producto)
     {
-        var productoExistente = await _context.Productos
-            .FirstOrDefaultAsync(p => p.IdProducto == id && p.Activo);
+        var productoActual = await _context.Productos
+            .FirstOrDefaultAsync(p =>
+                p.IdProducto == id && p.Activo);
 
-        if (productoExistente == null)
+        if (productoActual == null)
         {
-            return NotFound("El producto no existe o está desactivado.");
+            return NotFound(new
+            {
+                mensaje = "Producto no encontrado."
+            });
         }
 
         if (string.IsNullOrWhiteSpace(producto.Nombre))
         {
-            return BadRequest("El nombre del producto es obligatorio.");
+            return BadRequest(new
+            {
+                mensaje = "El nombre es obligatorio."
+            });
         }
 
-        if (producto.Precio <= 0)
+        if (string.IsNullOrWhiteSpace(producto.Categoria))
         {
-            return BadRequest("El precio debe ser mayor a cero.");
+            return BadRequest(new
+            {
+                mensaje = "La categoría es obligatoria."
+            });
         }
 
-        productoExistente.Nombre = producto.Nombre;
-        productoExistente.Descripcion = producto.Descripcion;
-        productoExistente.Categoria = producto.Categoria;
-        productoExistente.Precio = producto.Precio;
-        productoExistente.ImagenUrl = producto.ImagenUrl;
-        productoExistente.ModoPreparacion = producto.ModoPreparacion?.Trim();
+        if (producto.Precio <= 0 ||
+            producto.Precio > 99999999.99m)
+        {
+            return BadRequest(new
+            {
+                mensaje = "El precio no es válido."
+            });
+        }
+
+        var nombre = producto.Nombre.Trim();
+
+        // Verificar que otro producto no tenga
+        // el mismo nombre
+        var existe = await _context.Productos
+            .AnyAsync(p =>
+                p.Nombre == nombre &&
+                p.IdProducto != id &&
+                p.Activo);
+
+        if (existe)
+        {
+            return Conflict(new
+            {
+                mensaje = "Ya existe otro producto con ese nombre."
+            });
+        }
+
+        productoActual.Nombre = nombre;
+
+        productoActual.Descripcion =
+            producto.Descripcion?.Trim() ?? string.Empty;
+
+        productoActual.Categoria =
+            producto.Categoria.Trim();
+
+        productoActual.Precio =
+            producto.Precio;
+
+        productoActual.ImagenUrl =
+            producto.ImagenUrl?.Trim();
+
+        productoActual.ModoPreparacion =
+            producto.ModoPreparacion?.Trim();
 
         await _context.SaveChangesAsync();
 
-        return Ok(productoExistente);
+        return NoContent();
     }
-    // Desactivar un producto
+
+    // ==========================================
+    // DESACTIVAR PRODUCTO
+    // ==========================================
+
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DesactivarProducto(int id)
+    [Authorize(Policy = "SoloAdministrador")]
+    public async Task<IActionResult>
+        DesactivarProducto(int id)
     {
         var producto = await _context.Productos
-            .FirstOrDefaultAsync(p => p.IdProducto == id && p.Activo);
+            .FirstOrDefaultAsync(p =>
+                p.IdProducto == id && p.Activo);
 
         if (producto == null)
         {
-            return NotFound("El producto no existe o está desactivado.");
+            return NotFound(new
+            {
+                mensaje = "Producto no encontrado."
+            });
         }
 
+        // Desactivación lógica para conservar
+        // el historial de pedidos y ventas
         producto.Activo = false;
 
         await _context.SaveChangesAsync();
 
-        return Ok("Producto desactivado correctamente.");
+        return NoContent();
     }
 }

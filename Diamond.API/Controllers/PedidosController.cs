@@ -1,4 +1,5 @@
 ﻿using Diamond.API.Data;
+using Microsoft.AspNetCore.Authorization;
 using Diamond.API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,7 @@ namespace Diamond.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class PedidosController : ControllerBase
 {
     private readonly DiamondDbContext _context;
@@ -21,6 +23,7 @@ public class PedidosController : ControllerBase
 
     // Consultar todos los pedidos
     [HttpGet]
+    [Authorize(Policy = "ConsultarPedidos")]
     public async Task<ActionResult<List<Pedido>>> ObtenerPedidos()
     {
         var pedidos = await _context.Pedidos
@@ -33,6 +36,7 @@ public class PedidosController : ControllerBase
 
     // Consultar un pedido por su ID
     [HttpGet("{id:int}")]
+    [Authorize(Policy = "ConsultarPedidos")]
     public async Task<ActionResult<Pedido>> ObtenerPedido(int id)
     {
         var pedido = await _context.Pedidos
@@ -49,6 +53,7 @@ public class PedidosController : ControllerBase
 
     // Consultar pedidos por su estado
     [HttpGet("estado/{estado}")]
+    [Authorize(Policy = "ConsultarPedidos")]
     public async Task<ActionResult<List<Pedido>>> ObtenerPedidosPorEstado(
         string estado)
     {
@@ -62,6 +67,7 @@ public class PedidosController : ControllerBase
     }
     // Registrar un nuevo pedido
     [HttpPost]
+    [Authorize(Policy = "GestionPedidos")]
     public async Task<ActionResult<Pedido>> RegistrarPedido(
         RegistrarPedidoDto solicitud)
     {
@@ -168,6 +174,7 @@ public class PedidosController : ControllerBase
     }
     // Consultar los detalles de un pedido
     [HttpGet("{id}/detalles")]
+    [Authorize(Policy = "ConsultarPedidos")]
     public async Task<IActionResult> ObtenerDetallesPedido(int id)
     {
         // Verificar que el pedido exista
@@ -201,6 +208,7 @@ public class PedidosController : ControllerBase
     }
     // Enviar un pedido a cocina
     [HttpPut("{id}/cocina")]
+    [Authorize(Policy = "GestionPedidos")]
     public async Task<IActionResult> EnviarPedidoACocina(int id)
     {
         // Buscar el pedido
@@ -230,6 +238,7 @@ public class PedidosController : ControllerBase
     }
     // Marcar un pedido como realizado y descontar inventario
     [HttpPut("{id}/realizar")]
+    [Authorize(Policy = "GestionCocina")]
     public async Task<IActionResult> RealizarPedido(int id)
     {
         try
@@ -368,6 +377,7 @@ public class PedidosController : ControllerBase
     }
     // Consultar las recetas de los productos de un pedido
     [HttpGet("{id}/recetas")]
+    [Authorize(Policy = "GestionCocina")]
     public async Task<IActionResult> ObtenerRecetasPedido(int id)
     {
         // Verificar que el pedido exista
