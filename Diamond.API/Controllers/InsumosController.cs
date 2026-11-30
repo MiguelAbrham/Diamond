@@ -241,6 +241,64 @@ public class InsumosController : ControllerBase
         return NoContent();
     }
 
+
+    // ==========================================
+    // REGISTRAR ENTRADA DE INVENTARIO
+    // ==========================================
+
+    [HttpPatch("{id}/entrada")]
+    public async Task<IActionResult>
+        RegistrarEntrada(int id, [FromBody] decimal cantidad)
+    {
+        const decimal existenciaMaxima = 999999999.999m;
+
+        // Validar la cantidad ingresada
+        if (cantidad <= 0 ||
+            cantidad > existenciaMaxima ||
+            decimal.Round(cantidad, 3) != cantidad)
+        {
+            return BadRequest(new
+            {
+                mensaje = "La cantidad debe ser positiva y tener un máximo de tres decimales."
+            });
+        }
+
+        // Aumentar la existencia de manera atómica
+        var filasActualizadas = await _context.Insumos
+            .Where(i =>
+                i.IdInsumo == id &&
+                i.Activo &&
+                i.Existencia <= existenciaMaxima - cantidad)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    i => i.Existencia,
+                    i => i.Existencia + cantidad));
+
+        if (filasActualizadas == 0)
+        {
+            var existe = await _context.Insumos
+                .AnyAsync(i =>
+                    i.IdInsumo == id &&
+                    i.Activo);
+
+            if (!existe)
+            {
+                return NotFound(new
+                {
+                    mensaje = "Insumo no encontrado."
+                });
+            }
+
+            return BadRequest(new
+            {
+                mensaje = "La entrada supera la existencia máxima permitida."
+            });
+        }
+
+        return NoContent();
+    }
+
+
     // ==========================================
     // DESACTIVAR INSUMO
     // ==========================================

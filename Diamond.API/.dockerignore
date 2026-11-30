@@ -1,0 +1,38 @@
+﻿
+# Archivos de compilacion
+**/bin/
+**/obj/
+
+# Archivos de Visual Studio
+**/.vs/
+**/*.user
+**/*.suo
+
+# Control de versiones
+.git/
+.gitignore
+
+# Archivos de pruebas HTTP
+**/*.http
+**/*.http.user
+**/http-client.env.json
+**/http-client.private.env.json
+
+# Configuraciones locales
+**/appsettings.Development.json
+**/secrets.json
+**/.env
+**/.env.*
+
+# Certificados
+**/*.pfx
+**/*.pem
+**/*.key
+
+# Archivos temporales
+**/*.log
+**/TestResults/
+
+# Archivos de Docker
+Dockerfile
+.dockerignore

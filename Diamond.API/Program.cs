@@ -3,19 +3,50 @@ using Diamond.API.Data;
 using Diamond.API.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ==========================================
+// CONFIGURACIÓN DEL SERVIDOR EN RENDER
+// ==========================================
+
+// Obtener el puerto asignado por Render
+var puerto = Environment.GetEnvironmentVariable("PORT");
+
+if (!string.IsNullOrWhiteSpace(puerto))
+{
+    if (!int.TryParse(puerto, out int numeroPuerto) ||
+        numeroPuerto < 1 ||
+        numeroPuerto > 65535)
+    {
+        throw new InvalidOperationException(
+            "El puerto configurado no es válido.");
+    }
+
+    builder.WebHost.UseUrls(
+        $"http://0.0.0.0:{numeroPuerto}");
+}
+
 // Configurar licencia de QuestPDF
 QuestPDF.Settings.License = LicenseType.Community;
+
 // Registrar los controladores
 builder.Services.AddControllers();
 
 // Habilitar OpenAPI
 builder.Services.AddOpenApi();
+
+// Registrar comprobaciones de funcionamiento
+builder.Services.AddHealthChecks();
+
+// ==========================================
+// REGISTRO DE SERVICIOS
+// ==========================================
 
 // Registrar el servicio de contraseñas
 builder.Services.AddScoped<ContrasenaService>();
@@ -29,23 +60,31 @@ builder.Services.AddScoped<InicializadorUsuarios>();
 // Registrar el validador de tokens
 builder.Services.AddScoped<ValidadorTokenService>();
 
-// Registrar el servicio de auditoría de empleados
+// Registrar el servicio de auditoría
 builder.Services.AddScoped<AuditoriaService>();
 
+// Registrar el servicio de reportes PDF
 builder.Services.AddScoped<ReportePdfService>();
+
+// ==========================================
+// CONFIGURACIÓN DE MYSQL
+// ==========================================
 
 // Obtener la configuración de MySQL
 var connectionString =
-    builder.Configuration.GetConnectionString("DefaultConnection")
+    builder.Configuration.GetConnectionString(
+        "DefaultConnection")
     ?? throw new InvalidOperationException(
         "No se encontró la cadena de conexión.");
 
 // Registrar el contexto de base de datos
-builder.Services.AddDbContext<DiamondDbContext>(options =>
-    options.UseMySql(
-        connectionString,
-        new MySqlServerVersion(new Version(8, 4, 11))
-    )
+builder.Services.AddDbContext<DiamondDbContext>(
+    options =>
+        options.UseMySql(
+            connectionString,
+            new MySqlServerVersion(
+                new Version(8, 4, 11))
+        )
 );
 
 // ==========================================
@@ -82,14 +121,17 @@ builder.Services.AddAuthentication(
             new TokenValidationParameters
             {
                 ValidateIssuer = true,
+
                 ValidIssuer = jwtIssuer,
 
                 ValidateAudience = true,
+
                 ValidAudience = jwtAudience,
 
                 ValidateLifetime = true,
 
                 ValidateIssuerSigningKey = true,
+
                 IssuerSigningKey =
                     new SymmetricSecurityKey(keyBytes),
 
@@ -108,13 +150,13 @@ builder.Services.AddAuthentication(
             {
                 var validador = context.HttpContext
                     .RequestServices
-                    .GetRequiredService<ValidadorTokenService>();
+                    .GetRequiredService<
+                        ValidadorTokenService>();
 
                 await validador.ValidarAsync(context);
             }
         };
     });
-
 
 // ==========================================
 // POLÍTICAS DE AUTORIZACIÓN
@@ -122,21 +164,33 @@ builder.Services.AddAuthentication(
 
 builder.Services.AddAuthorization(options =>
 {
+    // Exigir autenticación por defecto
+    options.FallbackPolicy =
+        new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .Build();
+
     // Acceso exclusivo del administrador
     options.AddPolicy("SoloAdministrador", policy =>
         policy.RequireRole("Administrador"));
 
     // Acceso al módulo de pedidos
     options.AddPolicy("GestionPedidos", policy =>
-        policy.RequireRole("Administrador", "Mesero"));
+        policy.RequireRole(
+            "Administrador",
+            "Mesero"));
 
     // Acceso al módulo de cocina
     options.AddPolicy("GestionCocina", policy =>
-        policy.RequireRole("Administrador", "Cocinero"));
+        policy.RequireRole(
+            "Administrador",
+            "Cocinero"));
 
     // Acceso al módulo de ventas
     options.AddPolicy("GestionVentas", policy =>
-        policy.RequireRole("Administrador", "Cajero"));
+        policy.RequireRole(
+            "Administrador",
+            "Cajero"));
 
     // Consulta de productos
     options.AddPolicy("ConsultarProductos", policy =>
@@ -155,7 +209,6 @@ builder.Services.AddAuthorization(options =>
             "Cajero"));
 });
 
-
 // ==========================================
 // LIMITACIÓN DE INTENTOS DE INICIO DE SESIÓN
 // ==========================================
@@ -168,46 +221,69 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("LoginPolicy", context =>
         RateLimitPartition.GetFixedWindowLimiter(
             partitionKey: context.Connection
-                .RemoteIpAddress?.ToString() ?? "desconocida",
+                .RemoteIpAddress?.ToString()
+                ?? "desconocida",
 
-            factory: _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 5,
-                Window = TimeSpan.FromMinutes(1),
-                QueueLimit = 0,
-                AutoReplenishment = true
-            }));
+            factory: _ =>
+                new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
 
-    options.OnRejected = async (context, cancellationToken) =>
+                    Window = TimeSpan.FromMinutes(1),
+
+                    QueueLimit = 0,
+
+                    AutoReplenishment = true
+                }));
+
+    options.OnRejected = async (
+        context,
+        cancellationToken) =>
     {
-        await context.HttpContext.Response.WriteAsJsonAsync(
-            new
-            {
-                mensaje = "Demasiados intentos de inicio de sesión. Intenta nuevamente en un minuto."
-            },
-            cancellationToken: cancellationToken);
+        await context.HttpContext.Response
+            .WriteAsJsonAsync(
+                new
+                {
+                    mensaje =
+                        "Demasiados intentos de inicio de sesión. " +
+                        "Intenta nuevamente en un minuto."
+                },
+                cancellationToken: cancellationToken);
     };
 });
 
 var app = builder.Build();
 
-// Configuración del entorno de desarrollo
+// ==========================================
+// CONFIGURACIÓN DEL ENTORNO
+// ==========================================
+
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    // Habilitar OpenAPI durante el desarrollo
+    app.MapOpenApi()
+        .AllowAnonymous();
 
     // Crear el administrador inicial
     using (var scope = app.Services.CreateScope())
     {
         var inicializador = scope.ServiceProvider
-            .GetRequiredService<InicializadorUsuarios>();
+            .GetRequiredService<
+                InicializadorUsuarios>();
 
         await inicializador.InicializarAsync();
     }
+
+    // Redireccionar a HTTPS durante el desarrollo
+    app.UseHttpsRedirection();
 }
 
-// Redireccionar las peticiones a HTTPS
-app.UseHttpsRedirection();
+// En Render, HTTPS es administrado por
+// el servidor proxy de la plataforma.
+
+// ==========================================
+// CONFIGURACIÓN DE MIDDLEWARE
+// ==========================================
 
 // Habilitar el enrutamiento
 app.UseRouting();
@@ -220,6 +296,14 @@ app.UseAuthentication();
 
 // Verificar los permisos del usuario
 app.UseAuthorization();
+
+// ==========================================
+// ENDPOINTS
+// ==========================================
+
+// Comprobar el funcionamiento de la API
+app.MapHealthChecks("/health")
+    .AllowAnonymous();
 
 // Habilitar los controladores
 app.MapControllers();
