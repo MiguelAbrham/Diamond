@@ -1,4 +1,5 @@
-﻿namespace Diamond.Services;
+﻿
+namespace Diamond.Services;
 
 public static class ApiService
 {
@@ -16,9 +17,12 @@ public static class ApiService
 
         var cliente = new HttpClient(handler)
         {
-            BaseAddress = new Uri("https://localhost:7032/"),
+            // Direccion de Diamond.API en Render
+            BaseAddress = new Uri(
+                "https://diamond-api-jdqg.onrender.com/"),
 
-            Timeout = TimeSpan.FromSeconds(30)
+            // Tiempo de espera para la API en la nube
+            Timeout = TimeSpan.FromSeconds(120)
         };
 
         return cliente;

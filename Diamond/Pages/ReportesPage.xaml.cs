@@ -33,7 +33,10 @@ public partial class ReportesPage : ContentPage
         ConfigurarFechas();
     }
 
-    // Verificar la sesión al abrir la página
+    // ==========================================
+    // VERIFICAR SESION Y PERMISOS
+    // ==========================================
+
     protected override async void OnAppearing()
     {
         base.OnAppearing();
@@ -41,6 +44,7 @@ public partial class ReportesPage : ContentPage
         if (!SesionService.SesionActiva)
         {
             SesionService.CerrarSesion();
+
             return;
         }
 
@@ -56,6 +60,8 @@ public partial class ReportesPage : ContentPage
             return;
         }
 
+        ActualizarLimitesFechas();
+
         LblEmpleadoActual.Text =
             $"Administrador: {SesionService.UsuarioActual?.NombreCompleto}";
 
@@ -67,13 +73,41 @@ public partial class ReportesPage : ContentPage
         }
     }
 
-    // Obtener la fecha actual de la cafetería
+    // ==========================================
+    // OBTENER LA FECHA ACTUAL
+    // ==========================================
+
     private static DateTime ObtenerFechaActual()
     {
-        return DateTime.UtcNow.AddHours(-6).Date;
+        // Horario de Ciudad del Carmen, Campeche
+        // UTC-6
+        DateTime fechaLocal =
+            DateTime.UtcNow.AddHours(-6).Date;
+
+        // Evitar conversiones adicionales de zona horaria
+        // en los controles DatePicker
+        return DateTime.SpecifyKind(
+            fechaLocal,
+            DateTimeKind.Unspecified);
     }
 
-    // Configurar las fechas iniciales
+    // ==========================================
+    // ACTUALIZAR LIMITES DE LOS CALENDARIOS
+    // ==========================================
+
+    private void ActualizarLimitesFechas()
+    {
+        DateTime hoy = ObtenerFechaActual();
+
+        FechaInicio.MaximumDate = hoy;
+
+        FechaFin.MaximumDate = hoy;
+    }
+
+    // ==========================================
+    // CONFIGURAR FECHAS INICIALES
+    // ==========================================
+
     private void ConfigurarFechas()
     {
         DateTime hoy = ObtenerFechaActual();
@@ -84,9 +118,7 @@ public partial class ReportesPage : ContentPage
         FechaFin.MinimumDate =
             new DateTime(2000, 1, 1);
 
-        FechaInicio.MaximumDate = hoy;
-
-        FechaFin.MaximumDate = hoy;
+        ActualizarLimitesFechas();
 
         FechaInicio.Date =
             new DateTime(hoy.Year, hoy.Month, 1);
@@ -94,13 +126,18 @@ public partial class ReportesPage : ContentPage
         FechaFin.Date = hoy;
     }
 
-    // Consultar el día actual
+    // ==========================================
+    // CONSULTAR EL DIA ACTUAL
+    // ==========================================
+
     private async void BtnHoy_Clicked(
         object sender,
         EventArgs e)
     {
         if (_cargandoReporte || _exportandoPdf)
             return;
+
+        ActualizarLimitesFechas();
 
         DateTime hoy = ObtenerFechaActual();
 
@@ -111,13 +148,18 @@ public partial class ReportesPage : ContentPage
         await CargarReporteAsync();
     }
 
-    // Consultar los últimos siete días
+    // ==========================================
+    // CONSULTAR LOS ULTIMOS SIETE DIAS
+    // ==========================================
+
     private async void BtnSemana_Clicked(
         object sender,
         EventArgs e)
     {
         if (_cargandoReporte || _exportandoPdf)
             return;
+
+        ActualizarLimitesFechas();
 
         DateTime hoy = ObtenerFechaActual();
 
@@ -128,13 +170,18 @@ public partial class ReportesPage : ContentPage
         await CargarReporteAsync();
     }
 
-    // Consultar el mes actual
+    // ==========================================
+    // CONSULTAR EL MES ACTUAL
+    // ==========================================
+
     private async void BtnMes_Clicked(
         object sender,
         EventArgs e)
     {
         if (_cargandoReporte || _exportandoPdf)
             return;
+
+        ActualizarLimitesFechas();
 
         DateTime hoy = ObtenerFechaActual();
 
@@ -146,15 +193,26 @@ public partial class ReportesPage : ContentPage
         await CargarReporteAsync();
     }
 
-    // Consultar un periodo personalizado
+    // ==========================================
+    // CONSULTAR PERIODO PERSONALIZADO
+    // ==========================================
+
     private async void BtnConsultar_Clicked(
         object sender,
         EventArgs e)
     {
+        if (_cargandoReporte || _exportandoPdf)
+            return;
+
+        ActualizarLimitesFechas();
+
         await CargarReporteAsync();
     }
 
-    // Consultar la información desde la API
+    // ==========================================
+    // CARGAR REPORTE DESDE LA API
+    // ==========================================
+
     private async Task CargarReporteAsync()
     {
         if (_cargandoReporte || _exportandoPdf)
@@ -177,9 +235,13 @@ public partial class ReportesPage : ContentPage
             return;
         }
 
-        DateTime? inicioSeleccionado = FechaInicio.Date;
+        ActualizarLimitesFechas();
 
-        DateTime? finSeleccionado = FechaFin.Date;
+        DateTime? inicioSeleccionado =
+            FechaInicio.Date;
+
+        DateTime? finSeleccionado =
+            FechaFin.Date;
 
         if (!inicioSeleccionado.HasValue ||
             !finSeleccionado.HasValue)
@@ -192,9 +254,11 @@ public partial class ReportesPage : ContentPage
             return;
         }
 
-        DateTime inicio = inicioSeleccionado.Value.Date;
+        DateTime inicio =
+            inicioSeleccionado.Value.Date;
 
-        DateTime fin = finSeleccionado.Value.Date;
+        DateTime fin =
+            finSeleccionado.Value.Date;
 
         if (inicio > fin)
         {
@@ -286,7 +350,10 @@ public partial class ReportesPage : ContentPage
         }
     }
 
-    // Mostrar el periodo del reporte consultado
+    // ==========================================
+    // MOSTRAR PERIODO CONSULTADO
+    // ==========================================
+
     private void MostrarPeriodoActual()
     {
         if (_reporteActual == null)
@@ -300,7 +367,10 @@ public partial class ReportesPage : ContentPage
             Color.FromArgb("#426B4A");
     }
 
-    // Mostrar la información del reporte
+    // ==========================================
+    // MOSTRAR INFORMACION DEL REPORTE
+    // ==========================================
+
     private void MostrarReporte(
         ReporteGeneral reporte)
     {
@@ -333,30 +403,40 @@ public partial class ReportesPage : ContentPage
                 ? Color.FromArgb("#C62828")
                 : Color.FromArgb("#426B4A");
 
-        // Gráficas
+        // Grafica de ingresos
 
         SerieIngresos.ItemsSource =
             reporte.VentasPorDia;
 
+        // Grafica de metodos de pago
+
         SerieMetodosPago.ItemsSource =
             reporte.VentasPorMetodo;
+
+        // Grafica de productos mas vendidos
 
         SerieProductos.ItemsSource =
             reporte.ProductosMasVendidos;
 
-        // Listas de información
+        // Lista de metodos de pago
 
         BindableLayout.SetItemsSource(
             ListaMetodosPago,
             reporte.VentasPorMetodo);
 
+        // Lista de productos vendidos
+
         BindableLayout.SetItemsSource(
             ListaProductos,
             reporte.ProductosMasVendidos);
 
+        // Lista de actividad de empleados
+
         BindableLayout.SetItemsSource(
             ListaEmpleados,
             reporte.ActividadEmpleados);
+
+        // Lista de insumos con stock bajo
 
         BindableLayout.SetItemsSource(
             ListaStockBajo,
@@ -383,7 +463,10 @@ public partial class ReportesPage : ContentPage
         }
     }
 
-    // Controlar los botones durante las operaciones
+    // ==========================================
+    // CONTROLAR ESTADO DE CARGA
+    // ==========================================
+
     private void CambiarEstadoCarga(bool cargando)
     {
         bool ocupado =
@@ -414,7 +497,10 @@ public partial class ReportesPage : ContentPage
             SesionService.TieneRol("Administrador");
     }
 
-    // Exportar el reporte a PDF
+    // ==========================================
+    // EXPORTAR REPORTE A PDF
+    // ==========================================
+
     private async void BtnExportarPdf_Clicked(
         object sender,
         EventArgs e)
@@ -443,8 +529,9 @@ public partial class ReportesPage : ContentPage
             return;
         }
 
-        // Comprobar que las fechas coincidan
-        // con el último reporte consultado
+        // Verificar que las fechas seleccionadas
+        // coincidan con el ultimo reporte consultado
+
         if (FechaInicio.Date !=
                 _reporteActual.FechaInicio.Date ||
             FechaFin.Date !=
@@ -470,7 +557,8 @@ public partial class ReportesPage : ContentPage
             LblEstado.TextColor =
                 Color.FromArgb("#754E36");
 
-            // Descargar el documento desde la API
+            // Descargar el PDF desde la API
+
             string rutaArchivo =
                 await _reportePdfService
                     .DescargarReporteAsync(
@@ -489,7 +577,8 @@ public partial class ReportesPage : ContentPage
             LblEstado.TextColor =
                 Color.FromArgb("#426B4A");
 
-            // Mostrar las opciones disponibles
+            // Mostrar opciones del documento
+
             await MostrarOpcionesPdfAsync(
                 rutaArchivo);
         }
@@ -524,7 +613,10 @@ public partial class ReportesPage : ContentPage
         }
     }
 
-    // Mostrar las opciones del documento PDF
+    // ==========================================
+    // OPCIONES DEL DOCUMENTO PDF
+    // ==========================================
+
     private async Task MostrarOpcionesPdfAsync(
         string rutaArchivo)
     {
@@ -606,7 +698,7 @@ public partial class ReportesPage : ContentPage
             }
             catch (OperationCanceledException)
             {
-                // El usuario canceló la operación
+                // El usuario cancelo la operacion
             }
             catch (Exception ex)
             {
