@@ -1,0 +1,691 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:chart="clr-namespace:Syncfusion.Maui.Toolkit.Charts;assembly=Syncfusion.Maui.Toolkit"
+    x:Class="Diamond.Pages.ReportesPage"
+    Title="Reportes"
+    BackgroundColor="#F5F1EB">
+
+    <ContentPage.Resources>
+
+        <Style TargetType="Label">
+            <Setter Property="TextColor"
+                    Value="#493225"/>
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor"
+                    Value="#754E36"/>
+            <Setter Property="TextColor"
+                    Value="White"/>
+            <Setter Property="CornerRadius"
+                    Value="8"/>
+            <Setter Property="MinimumHeightRequest"
+                    Value="44"/>
+        </Style>
+
+        <Style TargetType="Border"
+               x:Key="Tarjeta">
+            <Setter Property="BackgroundColor"
+                    Value="White"/>
+            <Setter Property="Stroke"
+                    Value="#E4D9CC"/>
+            <Setter Property="StrokeShape"
+                    Value="RoundRectangle 12"/>
+            <Setter Property="Padding"
+                    Value="16"/>
+        </Style>
+
+        <Style TargetType="Label"
+               x:Key="TituloSeccion">
+            <Setter Property="FontSize"
+                    Value="20"/>
+            <Setter Property="FontAttributes"
+                    Value="Bold"/>
+            <Setter Property="TextColor"
+                    Value="#754E36"/>
+        </Style>
+
+        <Style TargetType="Label"
+               x:Key="Indicador">
+            <Setter Property="FontSize"
+                    Value="26"/>
+            <Setter Property="FontAttributes"
+                    Value="Bold"/>
+            <Setter Property="TextColor"
+                    Value="#754E36"/>
+        </Style>
+
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*"
+          Padding="15"
+          RowSpacing="12">
+
+        <!-- Encabezado -->
+
+        <Border Grid.Row="0"
+                BackgroundColor="#754E36"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 12"
+                Padding="18">
+
+            <VerticalStackLayout Spacing="5">
+
+                <Label Text="DIAMOND | REPORTES"
+                       TextColor="White"
+                       FontSize="25"
+                       FontAttributes="Bold"/>
+
+                <Label Text="Análisis de ventas y rendimiento"
+                       TextColor="#F5E8DA"
+                       FontSize="14"/>
+
+                <Label x:Name="LblEmpleadoActual"
+                       TextColor="White"
+                       FontSize="13"/>
+
+            </VerticalStackLayout>
+
+        </Border>
+
+        <ScrollView Grid.Row="1">
+
+            <VerticalStackLayout Spacing="15"
+                                 Padding="0,0,0,20">
+
+                <!-- Filtros -->
+
+                <Border Style="{StaticResource Tarjeta}">
+
+                    <VerticalStackLayout Spacing="12">
+
+                        <Label Text="Periodo del reporte"
+                               Style="{StaticResource TituloSeccion}"/>
+
+                        <Grid ColumnDefinitions="*,*"
+                              ColumnSpacing="12">
+
+                            <VerticalStackLayout Grid.Column="0"
+                                                 Spacing="5">
+
+                                <Label Text="Fecha inicial"/>
+
+                                <DatePicker
+                                    x:Name="FechaInicio"
+                                    Format="dd/MM/yyyy"
+                                    TextColor="#754E36"
+                                    BackgroundColor="#F5F1EB"
+                                    MinimumHeightRequest="50"/>
+
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Spacing="5">
+
+                                <Label Text="Fecha final"/>
+
+                                <DatePicker
+                                    x:Name="FechaFin"
+                                    Format="dd/MM/yyyy"
+                                    TextColor="#754E36"
+                                    BackgroundColor="#F5F1EB"
+                                    MinimumHeightRequest="50"/>
+
+                            </VerticalStackLayout>
+
+                        </Grid>
+
+                        <!-- Consultas rápidas -->
+
+                        <Grid ColumnDefinitions="*,*,*"
+                              ColumnSpacing="8">
+
+                            <Button Grid.Column="0"
+                                    x:Name="BtnHoy"
+                                    Text="Hoy"
+                                    Clicked="BtnHoy_Clicked"/>
+
+                            <Button Grid.Column="1"
+                                    x:Name="BtnSemana"
+                                    Text="7 días"
+                                    Clicked="BtnSemana_Clicked"/>
+
+                            <Button Grid.Column="2"
+                                    x:Name="BtnMes"
+                                    Text="Este mes"
+                                    Clicked="BtnMes_Clicked"/>
+
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*"
+                              ColumnSpacing="10">
+
+                            <Button Grid.Column="0"
+                                    x:Name="BtnConsultar"
+                                    Text="Consultar"
+                                    Clicked="BtnConsultar_Clicked"/>
+
+                            <Button Grid.Column="1"
+                                    x:Name="BtnExportarPdf"
+                                    Text="Exportar PDF"
+                                    BackgroundColor="#426B4A"
+                                    IsEnabled="False"
+                                    Clicked="BtnExportarPdf_Clicked"/>
+
+                        </Grid>
+
+                        <ActivityIndicator
+                            x:Name="IndicadorCarga"
+                            Color="#754E36"
+                            IsRunning="False"
+                            IsVisible="False"/>
+
+                        <Label x:Name="LblEstado"
+                               Text="Selecciona un periodo"
+                               HorizontalTextAlignment="Center"
+                               FontSize="13"/>
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <!-- Contenido del reporte -->
+
+                <VerticalStackLayout
+                    x:Name="ContenidoReporte"
+                    IsVisible="False"
+                    Spacing="15">
+
+                    <!-- Indicadores generales -->
+
+                    <Grid ColumnDefinitions="*,*"
+                          RowDefinitions="Auto,Auto,Auto"
+                          ColumnSpacing="10"
+                          RowSpacing="10">
+
+                        <Border Grid.Row="0"
+                                Grid.Column="0"
+                                Style="{StaticResource Tarjeta}">
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Label Text="Ingresos totales"/>
+
+                                <Label x:Name="LblTotalIngresos"
+                                       Text="$0.00"
+                                       Style="{StaticResource Indicador}"/>
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                        <Border Grid.Row="0"
+                                Grid.Column="1"
+                                Style="{StaticResource Tarjeta}">
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Label Text="Ventas realizadas"/>
+
+                                <Label x:Name="LblTotalVentas"
+                                       Text="0"
+                                       Style="{StaticResource Indicador}"/>
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                        <Border Grid.Row="1"
+                                Grid.Column="0"
+                                Style="{StaticResource Tarjeta}">
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Label Text="Pedidos registrados"/>
+
+                                <Label x:Name="LblTotalPedidos"
+                                       Text="0"
+                                       Style="{StaticResource Indicador}"/>
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                        <Border Grid.Row="1"
+                                Grid.Column="1"
+                                Style="{StaticResource Tarjeta}">
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Label Text="Productos vendidos"/>
+
+                                <Label x:Name="LblTotalProductos"
+                                       Text="0"
+                                       Style="{StaticResource Indicador}"/>
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                        <Border Grid.Row="2"
+                                Grid.Column="0"
+                                Style="{StaticResource Tarjeta}">
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Label Text="Promedio por venta"/>
+
+                                <Label x:Name="LblPromedioVenta"
+                                       Text="$0.00"
+                                       Style="{StaticResource Indicador}"/>
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                        <Border Grid.Row="2"
+                                Grid.Column="1"
+                                Style="{StaticResource Tarjeta}">
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Label Text="Insumos con stock bajo"/>
+
+                                <Label x:Name="LblTotalStockBajo"
+                                       Text="0"
+                                       FontSize="26"
+                                       FontAttributes="Bold"
+                                       TextColor="#C62828"/>
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                    </Grid>
+
+                    <!-- Gráfica de ingresos por día -->
+
+                    <Border Style="{StaticResource Tarjeta}">
+
+                        <VerticalStackLayout Spacing="12">
+
+                            <Label Text="Ingresos por día"
+                                   Style="{StaticResource TituloSeccion}"/>
+
+                            <Label Text="Comportamiento de las ventas durante el periodo"
+                                   FontSize="13"/>
+
+                            <chart:SfCartesianChart
+                                HeightRequest="280">
+
+                                <chart:SfCartesianChart.XAxes>
+
+                                    <chart:CategoryAxis/>
+
+                                </chart:SfCartesianChart.XAxes>
+
+                                <chart:SfCartesianChart.YAxes>
+
+                                    <chart:NumericalAxis/>
+
+                                </chart:SfCartesianChart.YAxes>
+
+                                <chart:ColumnSeries
+                                    x:Name="SerieIngresos"
+                                    XBindingPath="FechaTexto"
+                                    YBindingPath="IngresosGrafica"
+                                    Fill="#896047"
+                                    EnableTooltip="True"/>
+
+                            </chart:SfCartesianChart>
+
+                        </VerticalStackLayout>
+
+                    </Border>
+
+                    <!-- Gráfica circular -->
+
+                    <Border Style="{StaticResource Tarjeta}">
+
+                        <VerticalStackLayout Spacing="12">
+
+                            <Label Text="Métodos de pago"
+                                   Style="{StaticResource TituloSeccion}"/>
+
+                            <Label Text="Distribución por cantidad de ventas"
+                                   FontSize="13"/>
+
+                            <chart:SfCircularChart
+                                HeightRequest="280">
+
+                                <chart:SfCircularChart.Legend>
+
+                                    <chart:ChartLegend/>
+
+                                </chart:SfCircularChart.Legend>
+
+                                <chart:DoughnutSeries
+                                    x:Name="SerieMetodosPago"
+                                    XBindingPath="MetodoPago"
+                                    YBindingPath="CantidadVentas"
+                                    ShowDataLabels="True"
+                                    EnableTooltip="True"/>
+
+                            </chart:SfCircularChart>
+
+                            <VerticalStackLayout
+                                x:Name="ListaMetodosPago"
+                                Spacing="8">
+
+                                <BindableLayout.ItemTemplate>
+
+                                    <DataTemplate>
+
+                                        <Border BackgroundColor="#F5F1EB"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 8"
+                                                Padding="12">
+
+                                            <Grid ColumnDefinitions="*,Auto"
+                                                  RowDefinitions="Auto,Auto"
+                                                  RowSpacing="5">
+
+                                                <Label Grid.Row="0"
+                                                       Grid.Column="0"
+                                                       Text="{Binding MetodoPago}"
+                                                       FontAttributes="Bold"/>
+
+                                                <Label Grid.Row="0"
+                                                       Grid.Column="1"
+                                                       Text="{Binding PorcentajeTexto}"
+                                                       FontAttributes="Bold"/>
+
+                                                <Label Grid.Row="1"
+                                                       Grid.Column="0"
+                                                       Text="{Binding CantidadVentas, StringFormat='{0} ventas'}"/>
+
+                                                <Label Grid.Row="1"
+                                                       Grid.Column="1"
+                                                       Text="{Binding TotalIngresos, StringFormat='${0:N2}'}"/>
+
+                                            </Grid>
+
+                                        </Border>
+
+                                    </DataTemplate>
+
+                                </BindableLayout.ItemTemplate>
+
+                            </VerticalStackLayout>
+
+                        </VerticalStackLayout>
+
+                    </Border>
+
+                    <!-- Productos más vendidos -->
+
+                    <Border Style="{StaticResource Tarjeta}">
+
+                        <VerticalStackLayout Spacing="12">
+
+                            <Label Text="Productos más vendidos"
+                                   Style="{StaticResource TituloSeccion}"/>
+
+                            <chart:SfCartesianChart
+                                HeightRequest="280">
+
+                                <chart:SfCartesianChart.XAxes>
+
+                                    <chart:CategoryAxis/>
+
+                                </chart:SfCartesianChart.XAxes>
+
+                                <chart:SfCartesianChart.YAxes>
+
+                                    <chart:NumericalAxis/>
+
+                                </chart:SfCartesianChart.YAxes>
+
+                                <chart:ColumnSeries
+    x:Name="SerieProductos"
+    XBindingPath="NombreProducto"
+    YBindingPath="CantidadVendida"
+    Fill="#B89570"
+    EnableTooltip="True"/>
+
+                            </chart:SfCartesianChart>
+
+                            <VerticalStackLayout
+                                x:Name="ListaProductos"
+                                Spacing="8">
+
+                                <BindableLayout.ItemTemplate>
+
+                                    <DataTemplate>
+
+                                        <Border BackgroundColor="#F5F1EB"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 8"
+                                                Padding="12">
+
+                                            <Grid ColumnDefinitions="*,Auto"
+                                                  RowDefinitions="Auto,Auto"
+                                                  RowSpacing="5">
+
+                                                <Label Grid.Row="0"
+                                                       Grid.Column="0"
+                                                       Text="{Binding NombreProducto}"
+                                                       FontAttributes="Bold"/>
+
+                                                <Label Grid.Row="0"
+                                                       Grid.Column="1"
+                                                       Text="{Binding CantidadVendida, StringFormat='{0} unidades'}"/>
+
+                                                <Label Grid.Row="1"
+                                                       Grid.Column="0"
+                                                       Text="Ingresos generados"
+                                                       FontSize="13"/>
+
+                                                <Label Grid.Row="1"
+                                                       Grid.Column="1"
+                                                       Text="{Binding TotalIngresos, StringFormat='${0:N2}'}"
+                                                       FontAttributes="Bold"/>
+
+                                            </Grid>
+
+                                        </Border>
+
+                                    </DataTemplate>
+
+                                </BindableLayout.ItemTemplate>
+
+                            </VerticalStackLayout>
+
+                        </VerticalStackLayout>
+
+                    </Border>
+
+                    <!-- Actividad de empleados -->
+
+                    <Border Style="{StaticResource Tarjeta}">
+
+                        <VerticalStackLayout Spacing="12">
+
+                            <Label Text="Actividad de empleados"
+                                   Style="{StaticResource TituloSeccion}"/>
+
+                            <VerticalStackLayout
+                                x:Name="ListaEmpleados"
+                                Spacing="10">
+
+                                <BindableLayout.ItemTemplate>
+
+                                    <DataTemplate>
+
+                                        <Border BackgroundColor="#F5F1EB"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 8"
+                                                Padding="12">
+
+                                            <VerticalStackLayout Spacing="10">
+
+                                                <Label Text="{Binding NombreCompleto}"
+                                                       FontAttributes="Bold"
+                                                       FontSize="17"/>
+
+                                                <Grid ColumnDefinitions="*,*,*"
+                                                      ColumnSpacing="5">
+
+                                                    <VerticalStackLayout Grid.Column="0">
+
+                                                        <Label Text="Registrados"
+                                                               FontSize="12"
+                                                               HorizontalTextAlignment="Center"/>
+
+                                                        <Label Text="{Binding PedidosRegistrados}"
+                                                               FontSize="22"
+                                                               FontAttributes="Bold"
+                                                               HorizontalTextAlignment="Center"/>
+
+                                                    </VerticalStackLayout>
+
+                                                    <VerticalStackLayout Grid.Column="1">
+
+                                                        <Label Text="Preparados"
+                                                               FontSize="12"
+                                                               HorizontalTextAlignment="Center"/>
+
+                                                        <Label Text="{Binding PedidosPreparados}"
+                                                               FontSize="22"
+                                                               FontAttributes="Bold"
+                                                               HorizontalTextAlignment="Center"/>
+
+                                                    </VerticalStackLayout>
+
+                                                    <VerticalStackLayout Grid.Column="2">
+
+                                                        <Label Text="Cobrados"
+                                                               FontSize="12"
+                                                               HorizontalTextAlignment="Center"/>
+
+                                                        <Label Text="{Binding VentasRealizadas}"
+                                                               FontSize="22"
+                                                               FontAttributes="Bold"
+                                                               HorizontalTextAlignment="Center"/>
+
+                                                    </VerticalStackLayout>
+
+                                                </Grid>
+
+                                                <BoxView HeightRequest="1"
+                                                         Color="#E4D9CC"/>
+
+                                                <Grid ColumnDefinitions="*,Auto">
+
+                                                    <Label Grid.Column="0"
+                                                           Text="Importe cobrado"/>
+
+                                                    <Label Grid.Column="1"
+                                                           Text="{Binding TotalVentas, StringFormat='${0:N2}'}"
+                                                           FontAttributes="Bold"/>
+
+                                                </Grid>
+
+                                            </VerticalStackLayout>
+
+                                        </Border>
+
+                                    </DataTemplate>
+
+                                </BindableLayout.ItemTemplate>
+
+                            </VerticalStackLayout>
+
+                        </VerticalStackLayout>
+
+                    </Border>
+
+                    <!-- Alertas de inventario -->
+
+                    <Border Style="{StaticResource Tarjeta}">
+
+                        <VerticalStackLayout Spacing="12">
+
+                            <Label Text="Alertas de inventario"
+                                   Style="{StaticResource TituloSeccion}"/>
+
+                            <Label Text="Existencias actuales de los insumos"
+                                   FontSize="13"/>
+
+                            <Label x:Name="LblEstadoInventario"
+                                   FontAttributes="Bold"/>
+
+                            <VerticalStackLayout
+                                x:Name="ListaStockBajo"
+                                Spacing="10">
+
+                                <BindableLayout.ItemTemplate>
+
+                                    <DataTemplate>
+
+                                        <Border BackgroundColor="#FFF3E8"
+                                                Stroke="#E8C5A8"
+                                                StrokeShape="RoundRectangle 8"
+                                                Padding="12">
+
+                                            <VerticalStackLayout Spacing="7">
+
+                                                <Grid ColumnDefinitions="*,Auto">
+
+                                                    <Label Grid.Column="0"
+                                                           Text="{Binding NombreInsumo}"
+                                                           FontAttributes="Bold"
+                                                           FontSize="17"/>
+
+                                                    <Label Grid.Column="1"
+                                                           Text="{Binding EstadoStock}"
+                                                           TextColor="{Binding ColorEstado}"
+                                                           FontAttributes="Bold"/>
+
+                                                </Grid>
+
+                                                <Label Text="{Binding UnidadMedida, StringFormat='Unidad: {0}'}"/>
+
+                                                <Label Text="{Binding Existencia, StringFormat='Existencia actual: {0:N3}'}"/>
+
+                                                <Label Text="{Binding StockMinimo, StringFormat='Stock mínimo: {0:N3}'}"/>
+
+                                                <Label Text="{Binding CantidadFaltante, StringFormat='Cantidad faltante: {0:N3}'}"
+                                                       TextColor="#C62828"
+                                                       FontAttributes="Bold"/>
+
+                                            </VerticalStackLayout>
+
+                                        </Border>
+
+                                    </DataTemplate>
+
+                                </BindableLayout.ItemTemplate>
+
+                            </VerticalStackLayout>
+
+                        </VerticalStackLayout>
+
+                    </Border>
+
+                    <Label Text="Diamond - Sistema de gestión de cafetería"
+                           HorizontalTextAlignment="Center"
+                           FontSize="12"
+                           TextColor="#79543C"/>
+
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+
+        </ScrollView>
+
+    </Grid>
+
+</ContentPage>

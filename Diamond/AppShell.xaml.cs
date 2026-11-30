@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Maui.Alerts;
+﻿
+using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
 using Font = Microsoft.Maui.Font;
 using Diamond.Pages;
@@ -72,6 +73,11 @@ namespace Diamond
             Routing.RegisterRoute(
                 nameof(RestablecerContrasenaPage),
                 typeof(RestablecerContrasenaPage));
+
+            // Reportes avanzados
+            Routing.RegisterRoute(
+                nameof(ReportesPage),
+                typeof(ReportesPage));
 
             _rutasRegistradas = true;
         }

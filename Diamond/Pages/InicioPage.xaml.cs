@@ -1,3 +1,4 @@
+
 using Diamond.Services;
 
 namespace Diamond.Pages;
@@ -167,7 +168,7 @@ public partial class InicioPage : ContentPage
             nameof(UsuariosPage));
     }
 
-    // Reportes
+    // Reportes avanzados
     private async void BtnReportes_Clicked(
         object? sender,
         EventArgs e)
@@ -175,10 +176,8 @@ public partial class InicioPage : ContentPage
         if (!await VerificarAccesoAsync("Administrador"))
             return;
 
-        await DisplayAlertAsync(
-            "Reportes",
-            "Aquí consultaremos los reportes.",
-            "Aceptar");
+        await Shell.Current.GoToAsync(
+            nameof(ReportesPage));
     }
 
     // Cerrar sesión

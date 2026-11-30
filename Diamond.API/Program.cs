@@ -6,9 +6,11 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
-
+// Configurar licencia de QuestPDF
+QuestPDF.Settings.License = LicenseType.Community;
 // Registrar los controladores
 builder.Services.AddControllers();
 
@@ -29,6 +31,8 @@ builder.Services.AddScoped<ValidadorTokenService>();
 
 // Registrar el servicio de auditoría de empleados
 builder.Services.AddScoped<AuditoriaService>();
+
+builder.Services.AddScoped<ReportePdfService>();
 
 // Obtener la configuración de MySQL
 var connectionString =
